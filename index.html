@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مذاكرة مشروع الـ HMM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE everyday study: calm, clear, exam revision for a team of six
+   IDEA a lab poster of the trained model, then one revision card per part
+   PICTURE the final two-state HMM drawn large: states, arrows with P, top emissions
+   COLOUR oxford blue band, white or deep panels, magenta for results
+   TYPE Cairo for Arabic, Red Hat Display and Text for Latin
+   LAYOUT band with title and diagram; part links; one section per part; general questions last */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1630,#e8ecf6);--mute:light-dark(#4a5672,#9aa6c4);--band:#0b1f4b;--bandink:#ffffff;--panel:light-dark(#f2f5fb,#0f1d42);--line:light-dark(#d5dcea,#22325e);--acc:light-dark(#c40e53,#ff4d8d);--sup:light-dark(#1f5fbf,#7fb0ff);--qbg:light-dark(#ffffff,#0b1735)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Cairo","Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+bdi{unicode-bidi:isolate;font-family:"Red Hat Text","Cairo",sans-serif}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin-inline:auto}
+header.band{background:var(--band);color:var(--bandink)}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);align-items:center}
+h1{font:800 clamp(32px,4.6vw,50px)/1.2 "Cairo",sans-serif;margin:0 0 14px;text-wrap:balance}
+.lead{font-size:18px;margin:0 0 18px;color:#d7def0;max-width:34em}
+.btn{font:600 16px "Cairo",sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid #ff4d8d;background:#ff4d8d;color:#fff;cursor:pointer}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn[aria-pressed=true]{background:transparent}
+.fig{position:relative;min-height:330px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font-family:"Red Hat Text",sans-serif}
+.cap{font-size:14px;color:#c9d2ea;margin:8px 0 0}
+nav.parts{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav .row{max-width:1180px;margin-inline:auto;display:flex;gap:6px;overflow-x:auto;padding-block:10px}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+nav a:hover,nav a:focus-visible{border-color:var(--acc);color:var(--acc)}
+section.band{border-bottom:1px solid var(--line)}
+h2{font:800 clamp(26px,3.2vw,36px)/1.25 "Cairo",sans-serif;margin:0 0 6px}
+.who{color:var(--mute);margin:0 0 18px;font-size:15px}
+h3{font:800 20px/1.4 "Cairo",sans-serif;margin:26px 0 10px}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(18px,3vw,40px)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.panel h3{margin-top:0}
+.nums{list-style:none;margin:0;padding:0}
+.nums li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.nums span{flex:1 1 11em}
+.nums b{margin-inline-start:auto}
+.nums li:last-child{border:0}
+.nums b{color:var(--acc);white-space:nowrap;font-family:"Red Hat Text",sans-serif;direction:ltr}
+p{margin:0 0 12px;max-width:44em}
+ul.pts{margin:0 0 12px;padding-inline-start:22px}
+ul.pts li{margin-bottom:6px}
+.m{direction:ltr;overflow-x:auto;overflow-y:hidden;margin:6px 0 12px;padding:4px 0}
+.katex-display{margin:6px 0}
+.katex,math{direction:ltr}
+.qa{display:grid;gap:10px;margin-top:6px}
+.q{background:var(--qbg);border:1px solid var(--line);border-inline-start:4px solid var(--sup);border-radius:10px;padding:12px 16px}
+.q>p:first-child{font-weight:800;margin-bottom:6px}
+.q .a{color:var(--ink)}
+.q .a p{margin-bottom:8px}
+body.quiz .q .a{display:none}
+body.quiz .q.open .a{display:block}
+body.quiz .q{cursor:pointer}
+body.quiz .q>p:first-child::after{content:"  اضغط عشان تشوف الإجابة";font-weight:400;color:var(--mute);font-size:14px}
+body.quiz .q.open>p:first-child::after{content:""}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start}
+td.n{text-align:left;direction:ltr;white-space:nowrap;font-family:"Red Hat Text",sans-serif}
+th{font-weight:800}
+tr.best td{color:var(--acc);font-weight:600}
+.note{font-size:15px;color:var(--mute)}
+footer.band{color:var(--mute);font-size:15px}
+@media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);font-weight:600}}
+@media(prefers-reduced-motion:no-preference){.flow{animation:dash 1.6s linear infinite}@keyframes dash{to{stroke-dashoffset:-24}}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>مذاكرة مشروع الـ HMM والـ Baum–Welch</h1>
+   <p class="lead">شرح الستة أجزاء بالترتيب، ومع كل جزء الأرقام اللي لازم تحفظها والأسئلة اللي الدكتور ممكن يسألها وإجابتها. كل الأرقام هنا من آخر تشغيل للـ notebook.</p>
+   <button class="btn" id="quizBtn" aria-pressed="false">خبّي الإجابات واختبر نفسك</button>
+  </div>
+  <div>
+   <div class="fig" id="hmmFig" role="img" aria-label="رسمة الـ model النهائي: حالتين S0 و S1 والانتقالات بينهم وأهم الرموز اللي كل حالة بتطلعها"><svg id="hmmSvg"></svg></div>
+   <p class="cap">ده الـ model النهائي اللي اتعلمناه: S0 بتروح S1 دايمًا، و S1 بتروح S0 أو بتفضل مكانها، وتحت كل حالة أكتر الرموز اللي بتطلعها.</p>
+  </div>
+ </div>
+</header>
+
+<nav class="parts" aria-label="أجزاء المشروع"><div class="row">
+ <a href="#big">الصورة الكبيرة</a><a href="#part1">Part 1</a><a href="#part2">Part 2</a><a href="#part3">Part 3</a><a href="#part4">Part 4</a><a href="#part5">Part 5</a><a href="#part6">Part 6</a><a href="#general">أسئلة عامة</a>
+</div></nav>
+
+<main>
+<section class="band" id="big"><div class="wrap">
+ <h2>الصورة الكبيرة للمشروع</h2>
+ <p class="who">لازم كل واحد في الفريق يعرف الجزء ده كويس، حتى لو سؤاله عن جزء تاني.</p>
+ <div class="cols">
+  <div>
+   <p>الـ HMM عبارة عن Markov chain مخفية: فيه حالات ما بنشوفهاش، وكل حالة بتطلّع رمز بنشوفه. الـ model كله بيتوصف بتلات حاجات:</p>
+   <div class="m">$$\lambda=(\pi,\;P,\;E)$$</div>
+   <ul class="pts">
+    <li>الـ π هي احتمال إن الـ sequence تبدأ في كل حالة.</li>
+    <li>الـ P هي مصفوفة الانتقال، والعنصر فيها هو احتمال إننا نروح من حالة لحالة في الخطوة الجاية.</li>
+    <li>الـ E هي مصفوفة الـ emission، والعنصر فيها هو احتمال إن حالة معينة تطلّع رمز معين.</li>
+   </ul>
+   <p>عندنا نص بس، ومعندناش الحالات. فبنستخدم Baum–Welch عشان نتعلم π و P و E من النص لوحده. المشروع ماشي كده: نجهز الداتا، نختار الـ model ونديله بداية، نحسب Forward و Backward، نحدّث القيم بـ γ و ξ، نكرر لحد ما يتقارب، وفي الآخر نفسّر الـ model ونستخدمه.</p>
+  </div>
+  <div class="panel">
+   <h3>التلات مسائل الأساسية في الـ HMM</h3>
+   <ul class="nums">
+    <li><span>احتمال sequence معينة، واسمها evaluation</span><b>Forward</b></li>
+    <li><span>أحسن مسار حالات، واسمها decoding</span><b>Viterbi</b></li>
+    <li><span>تعلّم القيم من الداتا، واسمها learning</span><b>Baum–Welch</b></li>
+   </ul>
+   <p class="note" style="margin-top:10px">مشروعنا عمل التلاتة، وده سؤال شبه أكيد.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="part1"><div class="wrap">
+ <h2>Part 1: Dataset and Preprocessing</h2>
+ <p class="who">مسؤول الجزء ده اسلام جميل ابراهيم، وهو M5، ويغطي المطلوب R1.</p>
+ <div class="cols">
+  <div>
+   <p>خدنا نص رواية Alice's Adventures in Wonderland من Project Gutenberg. شلنا الـ header والـ footer وعناوين الفصول وكل اللي بعد THE END. بعدين خلينا كل الحروف small، وحولنا أي حاجة مش حرف لـ space واحدة.</p>
+   <p>كل حرف بقى رقم: الحروف من a لـ z بقت من 0 لـ 25، والـ space بقت 26. يعني عندنا 27 رمز. خدنا أول 50,000 حرف وقسمناهم 50 sequence، كل واحدة 1000 حرف.</p>
+  </div>
+  <div class="panel">
+   <h3>أرقام لازم تحفظها</h3>
+   <ul class="nums">
+    <li><span>حجم الملف الأصلي بالحروف</span><b>163,810</b></li>
+    <li><span>القصة بعد التنضيف</span><b>133,927</b></li>
+    <li><span>داتا التدريب، حوالي 37 في المية من القصة</span><b>50,000</b></li>
+    <li><span>عدد الـ sequences وطول كل واحدة</span><b>50 × 1000</b></li>
+    <li><span>عدد الرموز M</span><b>27</b></li>
+    <li><span>نسبة الحروف المتحركة</span><b>30.7%</b></li>
+    <li><span>نسبة الـ space</span><b>20.1%</b></li>
+    <li><span>نسبة باقي الـ consonants</span><b>49.2%</b></li>
+   </ul>
+  </div>
+ </div>
+ <h3>أسئلة متوقعة</h3>
+ <div class="qa">
+  <div class="q"><p>ليه اخترتوا نص إنجليزي؟</p><div class="a"><p>لأن الحروف فيها نظام مخفي مش مكتوب في النص، زي التبادل بين الحروف المتحركة والـ consonants وحدود الكلمات. ده بالظبط اللي الـ hidden states المفروض تتعلمه. كمان الداتا discrete من الأول، والكتاب public domain.</p></div></div>
+  <div class="q"><p>إيه الـ observation وإيه الـ hidden state في المشروع؟</p><div class="a"><p>الـ observation هو الحرف اللي بنشوفه. الـ hidden state حاجة مش موجودة في النص خالص، والـ model بيكتشفها لوحده من غير labels.</p></div></div>
+  <div class="q"><p>ليه سبتوا الـ space كرمز؟</p><div class="a"><p>لأنها بتمثل حدود الكلمة، ودي معلومة مهمة عن الترتيب. وده طلع صح، لأن الـ model النهائي حط كل الـ spaces في حالة واحدة هي S0.</p></div></div>
+  <div class="q"><p>ليه شلتوا الـ punctuation وخليتوا الحروف small؟</p><div class="a"><p>عشان عدد الرموز يفضل صغير. كل رمز زيادة بيزوّد عمود في E لكل حالة، يعني parameters أكتر من غير فايدة كبيرة.</p></div></div>
+  <div class="q"><p>ليه قسمتوا الداتا لـ 50 sequence بدل sequence واحدة طويلة؟</p><div class="a"><p>الـ Baum–Welch بيقدر يتعلم من أكتر من sequence، وبيجمع الـ soft counts منهم كلهم. كمان π محتاجة أكتر من بداية عشان تتقدّر، ولو عندنا sequence واحدة هتتقدّر من نقطة واحدة بس.</p></div></div>
+  <div class="q"><p>ليه خدتوا 50,000 حرف بس؟</p><div class="a"><p>لأنهم كفاية جدًا لـ 55 parameter حر، والتدريب بيفضل سريع. والحروف اللي بعدهم استخدمناها في Part 6 كنص جديد الـ model ما شافوش.</p></div></div>
+  <div class="q"><p>اتأكدتوا إزاي إن الداتا سليمة؟</p><div class="a"><p>الكود فيه assert إن كل رقم بين 0 و 26، وإن مفيش two spaces ورا بعض. والـ script اللي في src بيطلّع نفس الملفات بالظبط.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="part2"><div class="wrap">
+ <h2>Part 2: HMM Model Design and Initialization</h2>
+ <p class="who">مسؤول الجزء ده احمد محمد السعيد الصباغ، وهو M6، ويغطي المطلوب R2 و R3.</p>
+ <div class="cols">
+  <div>
+   <p>اخترنا حالتين، يعني N بـ 2. كانت الفرضية إن حالة هتاخد الحروف المتحركة مع الـ space، والتانية هتاخد الـ consonants، وإن الحالتين هيتبادلوا.</p>
+   <p>جهزنا بدايتين. البداية init_A قريبة من uniform: كل قيمة حوالي 1/N أو 1/M، ومتحركة عشوائيًا لحد 5 في المية. البداية init_B بتاخد صفوف E من ترددات الحروف، و P فيها احتمال 0.6 إن الحالة تفضل زي ما هي.</p>
+   <p>عدد القيم اللي في الـ model هو 60، بس اللي حر منها 55، لأن كل صف لازم يجمع 1:</p>
+   <div class="m">$$\underbrace{(N-1)}_{\pi}+\underbrace{N(N-1)}_{P}+\underbrace{N(M-1)}_{E}=1+2+52=55$$</div>
+  </div>
+  <div class="panel">
+   <h3>قواعد البداية وسبب كل واحدة</h3>
+   <ul class="pts">
+    <li><b>كل صف يجمع 1:</b> لأن كل صف توزيع احتمالات.</li>
+    <li><b>مفيش أصفار:</b> لأن القيمة اللي تبدأ صفر بتفضل صفر للأبد في Baum–Welch.</li>
+    <li><b>مش uniform بالظبط:</b> لأن الحالتين لو بدأوا متطابقين هياخدوا نفس التحديث ومش هيتفصلوا أبدًا.</li>
+    <li><b>seed ثابت:</b> عشان أي حد يشغّل الكود ياخد نفس النتيجة.</li>
+   </ul>
+  </div>
+ </div>
+ <h3>أسئلة متوقعة</h3>
+ <div class="qa">
+  <div class="q"><p>ليه N بـ 2 بالذات؟</p><div class="a"><p>لأن الفرضية كانت تبادل بين نوعين من الحروف، والـ model بيفضل صغير وسهل التفسير. وده المثال المشهور اللي بيوضح إن Baum–Welch بيلاقي structure من غير labels. ولو استخدمنا 3 حالات كان ممكن الـ space تاخد حالة لوحدها.</p></div></div>
+  <div class="q"><p>كام parameter بتتعلموا؟</p><div class="a"><p>عندنا 60 قيمة: 2 في π و 4 في P و 54 في E. بس الحر منهم 55، لأن آخر قيمة في كل صف بتتحدد من الباقي.</p></div></div>
+  <div class="q"><p>ليه ماينفعش قيمة تبدأ بصفر؟</p><div class="a"><p>لأن قانون تحديث P فيه القيمة القديمة مضروبة جوه ξ. فلو كانت صفر، الـ ξ هتطلع صفر والقيمة الجديدة هتفضل صفر. ونفس الكلام لـ E، لأن α فيها E مضروبة.</p></div></div>
+  <div class="q"><p>ليه ماينفعش تبدأوا uniform بالظبط؟</p><div class="a"><p>لو الحالتين متطابقين، حساب γ هيدّيهم نفس الأرقام، فهياخدوا نفس التحديث وهيفضلوا متطابقين للأبد. عشان كده ضفنا noise صغيرة بتكسر التماثل ده.</p></div></div>
+  <div class="q"><p>إيه الفرق بين init_A و init_B؟</p><div class="a"><p>البداية A مش بتفترض أي حاجة عن الداتا. البداية B بتبدأ من ترددات الحروف، وفيها P بتحب تفضل في نفس الحالة، وده عكس التبادل اللي كنا متوقعينه، وده كان مقصود عشان نشوف هل الـ algorithm هيعرف يتحرك بعيد عن بداية مضللة.</p></div></div>
+  <div class="q"><p>هل الفرضية بتاعتكم اتحققت؟</p><div class="a"><p>جزئيًا بس. التبادل بين الحالتين اتحقق، لكن فصل الحروف المتحركة عن الـ consonants ما حصلش. التفاصيل في Part 6.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="part3"><div class="wrap">
+ <h2>Part 3: Forward and Backward Algorithms</h2>
+ <p class="who">مسؤول الجزء ده اسراء خميس سعد السيد، وهو M7، ويغطي جزء من المطلوب R4.</p>
+ <div class="cols">
+  <div>
+   <p>الـ Forward بيحسب α، وهي احتمال إننا نشوف أول t رموز ونكون في الحالة i عند الوقت t:</p>
+   <div class="m">$$\alpha_1(i)=\pi_i\,E_i(o_1)$$</div><div class="m">$$\alpha_{t+1}(j)=\Big[\sum_i \alpha_t(i)\,P_{ij}\Big]E_j(o_{t+1})$$</div><div class="m">$$P(O\mid\lambda)=\sum_i \alpha_T(i)$$</div>
+   <p>الـ Backward بيحسب β، وهي احتمال إننا نشوف الرموز اللي بعد t لو إحنا في الحالة i:</p>
+   <div class="m">$$\beta_T(i)=1$$</div><div class="m">$$\beta_t(i)=\sum_j P_{ij}\,E_j(o_{t+1})\,\beta_{t+1}(j)$$</div>
+   <p>ولأن الـ sequence طولها 1000، بنقسم α في كل خطوة على مجموعها، ونحتفظ بالرقم ده واسمه scale. والـ log-likelihood بيطلع من مجموع لوغاريتمات الأرقام دي:</p>
+   <div class="m">$$c_t=\sum_i \tilde\alpha_t(i)$$</div><div class="m">$$\log P(O\mid\lambda)=\sum_{t=1}^{T}\log c_t$$</div>
+  </div>
+  <div class="panel">
+   <h3>أرقام لازم تحفظها</h3>
+   <ul class="nums">
+    <li><span>الـ log-likelihood لأول sequence مع init_A</span><b>−3,296.29</b></li>
+    <li><span>المجموع على الـ 50 sequence</span><b>−164,783.17</b></li>
+    <li><span>أقل مجموع لـ α في β على أول sequence</span><b>0.9999999999999934</b></li>
+    <li><span>أكبر مجموع لـ α في β على أول sequence</span><b>1.000000000000001</b></li>
+    <li><span>مثال لقيمة β أكبر من 1 في التجربة القصيرة</span><b>1.00000361</b></li>
+    <li><span>عدد المسارات لو جربناهم كلهم</span><b>2^1000</b></li>
+    <li><span>شغل الـ Forward لكل sequence تقريبًا</span><b>N²T = 4000</b></li>
+   </ul>
+   <p class="note" style="margin-top:10px">الـ check اللي عملناه: مجموع α في β عند كل وقت لازم يطلع 1، واتأكدنا منه على الـ 50 sequence بسماحية صغيرة جدًا.</p>
+  </div>
+ </div>
+ <h3>أسئلة متوقعة</h3>
+ <div class="qa">
+  <div class="q"><p>ليه ما نحسبش الاحتمال بإننا نجمع على كل مسارات الحالات؟</p><div class="a"><p>لأن عدد المسارات 2 أس 1000، ودي حاجة مستحيلة. الـ Forward بيعمل نفس الحساب بالتدريج، وتكلفته بتكبر مع الطول بشكل خطي، حوالي 4000 عملية لكل sequence.</p></div></div>
+  <div class="q"><p>ليه عملتوا scaling؟</p><div class="a"><p>لأن احتمال 1000 حرف كل واحد حوالي 1 على 27 بيوصل لحوالي 10 أس سالب 1431. وأصغر رقم الـ double يقدر يشيله حوالي 10 أس سالب 308، فالرقم كان هيبقى صفر. الـ scaling بيخلي α دايمًا رقم معقول، ونحتفظ بالمقياس عشان نرجّع الاحتمال الحقيقي بالـ log.</p></div></div>
+  <div class="q"><p>ليه الـ Backward بيقسم على نفس الـ scale بتاع الـ Forward؟</p><div class="a"><p>عشان لما نضرب α في β المتقسمين، يطلع γ على طول من غير ما نقسم على احتمال الـ sequence كله. وعشان كده مجموعهم عند كل وقت بيطلع 1، وده بالظبط الـ check اللي عملناه.</p></div></div>
+  <div class="q"><p>ليه الـ log-likelihood سالب؟</p><div class="a"><p>لأنه لوغاريتم لاحتمال أقل من 1. وكل ما يقرّب من الصفر يبقى الـ model أحسن.</p></div></div>
+  <div class="q"><p>الرقم −3,296 ده جاي منين؟</p><div class="a"><p>هو تقريبًا نفس اللي هيطلع لو كل حرف احتماله 1 على 27:</p><div class="m">$$1000\cdot\ln\tfrac{1}{27}\approx-3295.8$$</div><p>وده منطقي، لأن init_A قريبة جدًا من uniform.</p></div></div>
+  <div class="q"><p>هل β لازم تكون بين 0 و 1 زي α؟</p><div class="a"><p>لأ. كل صف في α بعد الـ scaling مجموعه 1، فقيمها دايمًا بين 0 و 1. أما β فبتتقسم على نفس الـ scale بتاع α، ومش لازم مجموعها يبقى 1، فممكن تطلع أكبر من 1 شوية. في التجربة القصيرة طلعت مثلًا 1.00000361، وده مش غلط.</p></div></div>
+  <div class="q"><p>اتأكدتوا إزاي إن الـ Forward والـ Backward صح؟</p><div class="a"><p>عملنا تلات checks. الأول: جربناهم على أول 5 رموز وبصينا على α و β بعينينا، ومفيش NaN ولا أصفار. التاني: مجموع α في β عند كل وقت في أول sequence طلع 1، وأبعد قيمة عنه فرقها أقل من واحد على مية تريليون. التالت: نفس الـ check عدّى على الـ 50 sequence كلهم.</p></div></div>
+  <div class="q"><p>الكود ده كتبتوه إزاي؟</p><div class="a"><p>المعادلات هي المعادلات القياسية اللي في المحاضرات وفي ورقة Rabiner. شكل الكود اتبنى على مثال منشور على GitHub، وعدّلناه عشان يناسب الداتا والرموز بتاعتنا. وبعد كده اتأكدنا منه بنفسنا بالـ checks اللي فوق، وكل الأرقام طالعة من تشغيل الكود بتاعنا. لو الدكتور سأل عن اللينك بالظبط، صاحبة الجزء تجيبه من الـ GitHub.</p></div></div>
+  <div class="q"><p>إيه الفرق بين α و β؟</p><div class="a"><p>الـ α بتبص على اللي فات لحد الوقت t ومعاه الحالة عند t. الـ β بتبص على اللي جاي بعد t بشرط الحالة عند t. ولما نضربهم في بعض نعرف احتمال كل حالة عند كل وقت بالنظر للـ sequence كلها.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="part4"><div class="wrap">
+ <h2>Part 4: Baum–Welch Calculations</h2>
+ <p class="who">مسؤول الجزء ده مصطفي محمد زكي، وهو M8، ويغطي جزء من المطلوب R4.</p>
+ <div class="cols">
+  <div>
+   <p>الخطوة الأولى اسمها E-step، وفيها بنحسب γ و ξ من α و β:</p>
+   <div class="m">$$\gamma_t(i)=\frac{\alpha_t(i)\,\beta_t(i)}{P(O\mid\lambda)}$$</div><div class="m">$$\xi_t(i,j)=\frac{\alpha_t(i)\,P_{ij}\,E_j(o_{t+1})\,\beta_{t+1}(j)}{P(O\mid\lambda)}$$</div>
+   <p>الـ γ هي احتمال إننا في الحالة i عند الوقت t. والـ ξ هي احتمال إننا في i عند t وفي j عند الوقت اللي بعده.</p>
+   <p>الخطوة التانية اسمها M-step، وفيها بنحدّث القيم كأننا بنعدّ، بس بالاحتمالات بدل العدّ. الجمع هنا على الـ K sequences:</p>
+   <div class="m">$$\hat\pi_i=\frac{1}{K}\sum_k\gamma^{k}_1(i)$$</div><div class="m">$$\hat P_{ij}=\frac{\sum_k\sum_{t=1}^{T-1}\xi^{k}_t(i,j)}{\sum_k\sum_{t=1}^{T-1}\gamma^{k}_t(i)}$$</div><div class="m">$$\hat E_j(v)=\frac{\sum_k\sum_{t:\,o_t=v}\gamma^{k}_t(j)}{\sum_k\sum_{t=1}^{T}\gamma^{k}_t(j)}$$</div>
+  </div>
+  <div class="panel">
+   <h3>أرقام لازم تحفظها</h3>
+   <ul class="nums">
+    <li><span>الـ init_A قبل أول خطوة</span><b>−164,783.17</b></li>
+    <li><span>الـ init_A بعد أول خطوة</span><b>−140,266.76</b></li>
+    <li><span>الـ init_B قبل أول خطوة</span><b>−140,279.86</b></li>
+    <li><span>الـ init_B بعد أول خطوة</span><b>−140,266.79</b></li>
+    <li><span>الـ unigram على داتا التدريب</span><b>−140,266.75</b></li>
+   </ul>
+   <p class="note" style="margin-top:10px">الـ checks: مجموع γ عند كل وقت 1، ومجموع ξ عند كل وقت 1، والجمع على j في ξ بيرجّع γ، والـ log-likelihood ما بيقلّش على مدار 10 iterations.</p>
+  </div>
+ </div>
+ <h3>أسئلة متوقعة</h3>
+ <div class="qa">
+  <div class="q"><p>إيه الفرق بين γ و ξ؟</p><div class="a"><p>الـ γ بتتكلم عن حالة واحدة عند وقت واحد. الـ ξ بتتكلم عن انتقال، يعني حالتين ورا بعض. عشان كده γ بنستخدمها في تحديث π و E، و ξ بنستخدمها في تحديث P.</p></div></div>
+  <div class="q"><p>ليه بنسميهم soft counts؟</p><div class="a"><p>لو كنا عارفين الحالات كنا هنعدّ: كام مرة رحنا من i لـ j، وكام مرة الحالة j طلّعت الحرف v. إحنا مش عارفينها، فبدل العدّ بنجمع احتمالات، وده اسمه soft count.</p></div></div>
+  <div class="q"><p>ليه مقام P بيقف عند T ناقص 1؟</p><div class="a"><p>لأن آخر رمز مفيش بعده انتقال. أما مقام E فبياخد كل الأوقات، لأن كل وقت فيه رمز.</p></div></div>
+  <div class="q"><p>هل Baum–Welch مضمون إنه يحسّن الـ model؟</p><div class="a"><p>آه، هو حالة خاصة من EM، وكل iteration الـ log-likelihood ما بيقلّش. بس اللي مضمون إنه يوصل لـ local maximum، مش لأحسن حل في الدنيا. وده اللي ظهر في Part 5.</p></div></div>
+  <div class="q"><p>ليه أول خطوة لـ init_A زوّدت الـ log-likelihood بحوالي 24,516؟</p><div class="a"><p>لأن البداية كانت قريبة من uniform، وبعد خطوة واحدة الحالتين بقوا نسخة من ترددات الحروف الحقيقية. والنتيجة هي نفس الـ log-likelihood بتاع الـ unigram على داتا التدريب بالظبط، يعني حوالي −140,266.75. يعني الـ model وقتها كان بيعرف ترددات الحروف بس ومش بيعرف حاجة عن ترتيبها.</p></div></div>
+  <div class="q"><p>جمعتوا على الـ 50 sequence إزاي؟</p><div class="a"><p>بنجمع البسط والمقام من كل sequence الأول، وبعدين نقسم مرة واحدة في الآخر. ما بنعملش متوسط للقيم بعد القسمة.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="part5"><div class="wrap">
+ <h2>Part 5: Convergence and Experiments</h2>
+ <p class="who">مسؤول الجزء ده ادهم ابراهيم الدسوقي، وهو M9، ويغطي المطلوب R5 و R7.</p>
+ <p>بنكرر Baum–Welch لحد ما الـ log-likelihood يبطّل يتغير. قاعدة الوقوف إن التغيير يفضل أقل من 0.001 لمدة 5 iterations ورا بعض، وبشرط إننا عدّينا 150 iteration، وأقصى حاجة 500:</p>
+ <div class="m">$$\max_{s\in\{t-4,\dots,t\}}\big|LL(s)-LL(s-1)\big|<10^{-3}$$</div><div class="m">$$150\le t\le 500$$</div>
+ <p>جربنا 5 بدايات بنفس القاعدة: init_A و init_B من Part 2، وتلات بدايات عشوائية من Dirichlet بالـ seeds 1 و 2 و 3.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>البداية</th><th>عدد الـ iterations</th><th>الـ log-likelihood في الأول</th><th>الـ log-likelihood في الآخر</th></tr></thead>
+  <tbody>
+   <tr><td>init_A</td><td class="n">453</td><td class="n">−164,783.171</td><td class="n">−139,133.206</td></tr>
+   <tr><td>init_B</td><td class="n">344</td><td class="n">−140,279.861</td><td class="n">−139,205.937</td></tr>
+   <tr><td>init_R1</td><td class="n">355</td><td class="n">−198,862.892</td><td class="n">−139,205.914</td></tr>
+   <tr class="best"><td>init_R2</td><td class="n">168</td><td class="n">−174,015.805</td><td class="n">−135,886.367</td></tr>
+   <tr class="best"><td>init_R3</td><td class="n">176</td><td class="n">−182,320.908</td><td class="n">−135,886.367</td></tr>
+  </tbody>
+ </table></div>
+ <p class="note" style="margin-top:10px">الخمسة وصلوا لتلات local maxima. البدايتين init_B و init_R1 وصلوا لنفس الـ model بس الحالات مقلوبة. والبدايتين init_R2 و init_R3 وصلوا لنفس أحسن model.</p>
+ <h3>أسئلة متوقعة</h3>
+ <div class="qa">
+  <div class="q"><p>إيه الـ stopping criterion بتاعكم وليه؟</p><div class="a"><p>بنقف لما التغيير في الـ log-likelihood يفضل أقل من 0.001 خمس مرات ورا بعض. خدنا 5 مرات مش مرة واحدة، عشان ما نقفش بالغلط لو حصل تغيير صغير مرة لوحده. والحد الأقصى 500 عشان الكود ما يلفّش للأبد.</p></div></div>
+  <div class="q"><p>ليه عاملين حد أدنى 150 iteration؟</p><div class="a"><p>ده حد أمان، عشان مفيش run يقف بدري وهو لسه بيتحسن ببطء. وخلي بالك إن init_A مش هي السبب: بعد أول خطوة فضلت عند حوالي −140,266 لحوالي 250 iteration، بس التغيير في كل iteration هناك كان 0.002 أو أكتر، وده أكبر من الـ tolerance اللي هي 0.001. فالقاعدة لوحدها ماكانتش هتوقفها هناك. الأرض شكلها مستوي في الرسمة بس عشان المحور كبير.</p></div></div>
+  <div class="q"><p>ليه كل بداية طلّعت نتيجة مختلفة؟</p><div class="a"><p>لأن Baum–Welch بيضمن إن الـ log-likelihood ما يقلّش، بس بيقف عند أقرب local maximum للبداية. البدايات المختلفة بتوصل لقمم مختلفة، وعشان كده R7 بيطلب أكتر من بداية.</p></div></div>
+  <div class="q"><p>ليه ضفتوا بدايات عشوائية؟</p><div class="a"><p>لأن init_A و init_B الاتنين قريبين جدًا من التماثل، فوقعوا في قمم أقل. البدايات العشوائية بعيدة عن التماثل، واتنين منهم وصلوا لـ model أحسن بحوالي 3,247 في الـ log-likelihood.</p></div></div>
+  <div class="q"><p>هل −135,886 هو أحسن حل ممكن؟</p><div class="a"><p>مش مضمون. هو أحسن حل لقيناه، ووصلنا له من بدايتين عشوائيتين مختلفتين بنفس الأرقام بالظبط، وده بيقوّي الثقة فيه. لو عايزين نتأكد أكتر نجرب بدايات أكتر.</p></div></div>
+  <div class="q"><p>إيه هو الـ label switching وعملتوا فيه إيه؟</p><div class="a"><p>رقم الحالة ملوش معنى، فممكن run يطلّع نفس الـ model بس S0 مكان S1. عشان كده قبل المقارنة بنرتّب حالات كل run عشان تطابق أحسن run، بالترتيب اللي بيخلّي صفوف E أقرب لبعض. ومثال ده init_B و init_R1، لأنهم نفس الـ model بالحالات مقلوبة.</p></div></div>
+  <div class="q"><p>ليه Dirichlet بالذات للبداية العشوائية؟</p><div class="a"><p>لأنه بيطلّع صف أرقامه كلها موجبة ومجموعها 1 على طول. والنسخة المسطحة منه بتدّي كل التوزيعات الممكنة نفس الفرصة.</p></div></div>
+  <div class="q"><p>بعض القيم وصلت لصفر، ده مش غلط؟</p><div class="a"><p>لأ. القاعدة إننا ما نبدأش بصفر، لكن التدريب نفسه ممكن يوصّل قيمة لصفر لو الداتا عمرها ما بتوريها. مثلًا space بعد space مستحيلة في الداتا بتاعتنا، فاحتمال الحالة S0 تروح لنفسها قرّب من صفر.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="part6"><div class="wrap">
+ <h2>Part 6: Final Model and Evaluation</h2>
+ <p class="who">مسؤول الجزء ده ادهم محمد محمد، وهو M10، ويغطي المطلوب R6 و R8.</p>
+ <div class="cols">
+  <div>
+   <p>الـ model النهائي هو اللي أعلى log-likelihood، وده init_R2 بقيمة −135,886.367 بعد 168 iteration. القيم اللي اتعلمها:</p>
+   <div class="m">$$\pi=\begin{bmatrix}0.3238 & 0.6762\end{bmatrix}$$</div><div class="m">$$P=\begin{bmatrix}0.0000 & 1.0000\\ 0.6420 & 0.3580\end{bmatrix}$$</div>
+   <ul class="pts">
+    <li><b>الحالة S0:</b> بتطلّع الـ space باحتمال 0.515، وبعدها h و e و n و a و o. وفيه 12 حرف احتمالهم أقل من 0.0001، يعني بيظهروا 0.0000 في الجدول، منهم t و s و d. ولو الحد 0.001 يبقوا 13، لأن z احتمالها 0.0005.</li>
+    <li><b>الحالة S1:</b> عمرها ما بتطلّع space، وأكتر حروفها t و e و s و a و o و i و d.</li>
+    <li><b>التبادل:</b> من S0 بنروح S1 دايمًا، ومن S1 بنروح S0 باحتمال 0.642. فالحالتين بيتبادلوا تقريبًا كل حرف.</li>
+    <li><b>المعنى:</b> الـ model بيمشي على مكان الحرف جوه الكلمة. الحرف الأول والتالت والخامس في S1، والـ space والحرف التاني والرابع في S0.</li>
+    <li><b>الكلمة اللي حروفها زوجي:</b> آخر حرفين فيها الاتنين S1، لأن الحرف اللي قبل الـ space لازم يبقى S1. مثلًا to بتطلع 11، ودي بتستخدم احتمال S1 تفضل في نفسها، وهو 0.358.</li>
+   </ul>
+   <p>ده مسار الـ Viterbi على أول sequence:</p>
+   <pre dir="ltr" style="unicode-bidi:isolate;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;overflow-x:auto;font:15px/1.6 ui-monospace,Menlo,monospace">text   : alice_was_beginning_to_get
+states : 10101010101010101010110101</pre>
+   <p>الكلمات alice و was و beginning حروفها فردي، فبتتبادل من الأول للآخر. وكلمة to حروفها زوجي، فآخرها 11.</p>
+  </div>
+  <div class="panel">
+   <h3>أرقام لازم تحفظها</h3>
+   <ul class="nums">
+    <li><span>نسبة الحروف المتحركة في S0</span><b>0.265</b></li>
+    <li><span>نسبة الحروف المتحركة في S1</span><b>0.334</b></li>
+    <li><span>الـ Viterbi على أول sequence</span><b>−2,791.753</b></li>
+    <li><span>الـ Forward على نفس الـ sequence</span><b>−2,716.040</b></li>
+    <li><span>الـ Viterbi و brute force على 8 رموز</span><b>−24.1606</b></li>
+    <li><span>النص الجديد بالـ Forward</span><b>−2,707.585</b></li>
+    <li><span>نفس النص بالـ unigram</span><b>−2,804.350</b></li>
+    <li><span>نفس النص بعد ما اتلخبط</span><b>−3,211.323</b></li>
+    <li><span>عدد الـ sequences في باقي الكتاب</span><b>83</b></li>
+    <li><span>الـ bits لكل حرف على داتا التدريب</span><b>3.9209</b></li>
+    <li><span>الـ bits لكل حرف على باقي الكتاب</span><b>3.9318</b></li>
+    <li><span>الـ unigram على باقي الكتاب بالـ bits</span><b>4.0584</b></li>
+    <li><span>عدد الـ sequences اللي الـ HMM كسب فيها الـ unigram</span><b>83 من 83</b></li>
+    <li><span>تلات حالات على باقي الكتاب بالـ bits</span><b>3.7995</b></li>
+   </ul>
+  </div>
+ </div>
+ <p>الـ Viterbi بيدوّر على أحسن مسار واحد بالـ log. بنحسب δ و ψ، وبعدين نرجع من الآخر للأول:</p>
+ <div class="m">$$\delta_1(j)=\log\pi_j+\log E_j(o_1)$$</div><div class="m">$$\delta_t(j)=\max_i\big[\delta_{t-1}(i)+\log P_{ij}\big]+\log E_j(o_t)$$</div><div class="m">$$\psi_t(j)=\arg\max_i\big[\delta_{t-1}(i)+\log P_{ij}\big]$$</div>
+ <p>والـ bits per symbol بتتحسب من الـ log-likelihood مقسوم على الطول، ونحوّله من ln لـ log2:</p>
+ <div class="m">$$\text{bits per symbol}=-\frac{\log P(O\mid\lambda)}{T\,\ln 2}=\frac{2707.585}{1000\cdot 0.6931}\approx 3.906$$</div>
+ <h3>أسئلة متوقعة</h3>
+ <div class="qa">
+  <div class="q"><p>اخترتوا الـ model النهائي إزاي؟</p><div class="a"><p>اخترنا الـ run اللي عنده أعلى log-likelihood على داتا التدريب، لأن ده الـ model اللي بيفسّر الداتا أحسن. والـ run ده هو init_R2.</p></div></div>
+  <div class="q"><p>فسّر لي مصفوفة P.</p><div class="a"><p>الحالة S0 عمرها ما بتفضل في نفسها، يعني بتكمّل حرف واحد بس وبعده S1 على طول. الحالة S1 بتفضل في نفسها باحتمال 0.358، يعني في المتوسط حوالي حرف ونص. فالحالتين بيتبادلوا، وده كان جزء من الفرضية في Part 2.</p></div></div>
+  <div class="q"><p>فسّر لي مصفوفة E، هل الحالات vowel و consonant؟</p><div class="a"><p>لأ. نسبة الحروف المتحركة 0.265 في S0 و 0.334 في S1، يعني قريبين من بعض. اللي الـ model اتعلمه هو مكان الحرف جوه الكلمة: S1 فيها الحرف الأول والتالت والخامس، و S0 فيها الـ space والحرف التاني والرابع. فـ S1 بتاخد أول وآخر حرف في كل كلمة، و S0 بتاخد حروف زي h في the و she. ده متطابق مع النص، لأن أكتر حروف بتبدأ بيها الكلمات t و a و s، وأكتر حروف بتخلص بيها e و t و d.</p></div></div>
+  <div class="q"><p>إيه الفرق بين Viterbi و Forward؟</p><div class="a"><p>الـ Forward بيجمع على كل المسارات، فبيدّينا احتمال الـ sequence. الـ Viterbi بياخد الـ max بدل الجمع، فبيدّينا أحسن مسار واحد واحتماله.</p></div></div>
+  <div class="q"><p>ليه رقم الـ Viterbi أقل من الـ Forward؟</p><div class="a"><p>لأن الـ Forward مجموع احتمالات كل المسارات، وأحسن مسار واحد منهم بس. فاحتماله لازم يكون أقل من المجموع أو يساويه. عندنا مثلًا −2,791.753 مقابل −2,716.040.</p></div></div>
+  <div class="q"><p>ليه الـ Viterbi بالـ log ومش بالـ scaling؟</p><div class="a"><p>لأن الـ max بيمشي كويس مع الـ log، والضرب بيبقى جمع ومفيش underflow. ولو احتمال صفر، الـ log بتاعه سالب ما لا نهاية، وده معناه إن الخطوة دي مستحيلة، فالـ max عمره ما هيختارها.</p></div></div>
+  <div class="q"><p>اتأكدتوا إزاي إن الـ Viterbi صح؟</p><div class="a"><p>خدنا sequence من 8 رموز، يعني 256 مسار بس، وجربناهم كلهم. أحسن مسار طلع نفس مسار الـ Viterbi بنفس الاحتمال بالظبط.</p></div></div>
+  <div class="q"><p>حسبتوا الـ likelihood لـ sequence جديدة إزاي؟</p><div class="a"><p>خدنا الـ 1000 حرف اللي بعد داتا التدريب مباشرة، يعني الـ model عمره ما شافهم. شغلنا عليهم الـ Forward، وطلع −2,707.585، يعني حوالي 3.906 bits لكل حرف.</p></div></div>
+  <div class="q"><p>ليه اختبرتوا على باقي الكتاب كله؟</p><div class="a"><p>لأن sequence واحدة من 1000 حرف قليلة جدًا عشان نحكم منها. فاختبرنا كمان على كل الكتاب اللي بعد داتا التدريب، وده 83 sequence فيهم 83,000 حرف. الـ HMM احتاج 3.9318 bits لكل حرف، والـ unigram احتاج 4.0584، والـ HMM كسبه في الـ 83 sequence كلهم. والـ sequence الأولى طلعت عادية، قريبة من المتوسط اللي هو −2,725.339.</p></div></div>
+  <div class="q"><p>ليه الـ model اللي بيبدّل بين الحالتين بيفسّر الإنجليزي أحسن؟</p><div class="a"><p>عشان تلات حاجات في النص نفسه. أولًا، عمر ما فيه two spaces ورا بعض، فالحالة اللي بتطلّع الـ space لازم تسيبها على طول. تانيًا، الكلمة في المتوسط 3.97 حرف، يعني فيه space كل حوالي 5 رموز، وأول وآخر حرف في الكلمة ليهم توزيع مختلف خالص. مثلًا w أكتر بـ 2.6 مرة كأول حرف، و e أكتر بـ 1.7 مرة كآخر حرف. تالتًا، 70.7 في المية من الحروف اللي جنب بعض جوه الكلمة بيتبدلوا بين vowel و consonant، فالإنجليزي نفسه فيه تبادل. والـ models التانية اللي بتحب تفضل في نفس الحالة ما بتعرفش تعبّر عن ده، وعشان كده جابت أقل بحوالي 3,250.</p></div></div>
+  <div class="q"><p>جربتوا تلات حالات؟ وطلع إيه؟</p><div class="a"><p>آه، جربنا N بـ 3 من تلات بدايات عشوائية بنفس قاعدة الوقوف. أحسن run ظهر فيه التقسيم اللي كنا متوقعينه: حالة كلها تقريبًا consonants ونسبة الحروف المتحركة فيها 0.021 بس، وحالة فيها الحروف المتحركة مع الـ space بنسبة 0.582 و 0.415، وحالة تالتة مخلوطة فيها e و h و o و d. وكمان أحسن على باقي الكتاب: 3.7995 bits لكل حرف بدل 3.9318، فالزيادة مش جاية من إن الـ parameters زادت وبس. بس الـ model النهائي فضل بحالتين، لأن المشروع طالب N بـ 2.</p></div></div>
+  <div class="q"><p>ليه قارنتوا بالـ unigram وبالنص المتلخبط؟</p><div class="a"><p>الـ unigram بيعرف ترددات الحروف بس، والـ HMM كسبه بحوالي 96.8. النص المتلخبط فيه نفس الحروف بالظبط بس من غير ترتيب، والـ HMM اداله أقل بحوالي 503.7. فالفرق ده جاي من الترتيب، وده دليل إن الـ model اتعلم حاجة عن ترتيب الحروف.</p></div></div>
+  <div class="q"><p>هل فيه overfitting؟</p><div class="a"><p>مفيش أي علامة عليه. على باقي الكتاب كله، اللي هو 83,000 حرف الـ model ما شافهمش، احتاج 3.9318 bits لكل حرف، وعلى داتا التدريب احتاج 3.9209. الفرق 0.011 bit بس. وده منطقي، لأن عندنا 55 parameter بس قصاد 50,000 حرف. ماقلناش لأ بشكل قاطع، لأن ده نص من نفس الكتاب، والاختبار على كتاب تاني هيبقى أقوى.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="general"><div class="wrap">
+ <h2>أسئلة عامة ممكن تيجي لأي حد</h2>
+ <p class="who">دي أسئلة عن المشروع كله، فلازم الستة يعرفوا إجابتها.</p>
+ <div class="qa">
+  <div class="q"><p>فين الـ Markov property في المشروع؟</p><div class="a"><p>الحالة الجاية بتعتمد على الحالة الحالية بس، وده بيظهر في مصفوفة P. والحرف اللي بنشوفه بيعتمد على الحالة الحالية بس، وده بيظهر في E.</p></div></div>
+  <div class="q"><p>ليه ما استخدمتوش Markov chain عادية على الحروف؟</p><div class="a"><p>الـ Markov chain العادية على الحروف هتبقى bigram مكشوف بمصفوفة 27 في 27، ومفيهاش أي حاجة مخفية. الـ HMM بيضيف طبقة مخفية بتلخّص النظام في حالتين بس، وده المطلوب في المشروع.</p></div></div>
+  <div class="q"><p>ليه ما استخدمتوش library جاهزة؟</p><div class="a"><p>لأن المطلوب R4 بيقول نكتب الـ Forward والـ Backward والـ Baum–Welch بنفسنا. والـ Viterbi كمان مكتوب من الصفر.</p></div></div>
+  <div class="q"><p>لو زودنا عدد الحالات هيحصل إيه؟</p><div class="a"><p>جربناها فعلًا بـ 3 حالات. الـ parameters الحرة بقت 86 بدل 55، والنتيجة اتحسنت على التدريب وعلى باقي الكتاب كمان، من 3.9318 لـ 3.7995 bits لكل حرف. وظهرت حالة للـ consonants وحالة للحروف المتحركة مع الـ space، وده اللي كنا متوقعينه في Part 2. التفاصيل في سؤال التلات حالات في Part 6.</p></div></div>
+  <div class="q"><p>إيه اللي ممكن يتحسن في المشروع؟</p><div class="a"><p>نجرب بدايات عشوائية أكتر عشان نتأكد إن −135,886 هو أحسن حل بحالتين. ونختبر على كتاب تاني مش من نفس الرواية. ونجرب 4 حالات أو أكتر ونقارن على نص جديد عشان نشوف إمتى الزيادة تبطّل تفيد.</p></div></div>
+  <div class="q"><p>لخّص المشروع في دقيقة.</p><div class="a"><p>اتعلمنا HMM بحالتين من 50,000 حرف من الرواية بالـ Baum–Welch، من غير ما نشوف أي حالة مخفية. جربنا 5 بدايات ووصلوا لتلات local maxima، واخترنا أحسنهم بقيمة −135,886.367. الحالتين بيتبادلوا: S0 فيها كل الـ spaces، و S1 فيها أول وآخر حرف في كل كلمة. وعلى باقي الكتاب كله الـ model احتاج 3.9318 bits لكل حرف، قريب جدًا من التدريب، وكسب الـ unigram في الـ 83 sequence كلهم. ولما جربنا تلات حالات ظهر التقسيم بين الحروف المتحركة والـ consonants اللي كنا متوقعينه.</p></div></div>
+  <div class="q"><p>اعتمدتوا على مراجع إيه؟</p><div class="a"><p>المرجع الأساسي ورقة Rabiner سنة 1989 عن الـ HMM، ومنها المعادلات كلها. ومعاها ورقة Baum وزمايله سنة 1970 اللي فيها الـ algorithm الأصلي، وورقة الـ EM سنة 1977 اللي بتثبت إن الـ log-likelihood ما بيقلّش، وورقة Viterbi سنة 1967. والنص نفسه من Project Gutenberg، والكود بالـ NumPy. كلهم مكتوبين في آخر التقرير الواحد.</p></div></div>
+  <div class="q"><p>لو الدكتور سأل اتغيّر إيه في آخر نسخة؟</p><div class="a"><p>في الأول جربنا بدايتين بس، وكانوا الاتنين واقفين عند local maximum أقل. لما ضفنا تلات بدايات عشوائية لقينا model أحسن بحوالي 3,247، فبقى هو الـ model النهائي. وده بيوضح بالظبط ليه R7 بيطلب أكتر من بداية.</p></div></div>
+ </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap"><p>كل الأرقام من آخر تشغيل للـ notebook بتاع Project2_HMM_Baum_Welch.ipynb.</p></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+  // render math first, then isolate Latin runs in Arabic text
+  try { renderMathInElement(document.body, {delimiters: [{left: "$$", right: "$$", display: true}], throwOnError: false}); } catch (e) {}
+
+  const skip = el => el.closest && el.closest(".m,.katex,svg,code,pre,bdi,script,style,td.n,.nums b,nav");
+  const run = /−?[A-Za-z0-9γξπαβδψλΣ](?:[A-Za-z0-9γξπαβδψλΣ_.,:+×'’()\/%²–\- ]*[A-Za-z0-9γξπαβδψλΣ)%²])?/g;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (n.parentElement && !skip(n.parentElement) && /[A-Za-z0-9γξπαβδψλΣ]/.test(n.nodeValue)) nodes.push(n);
+  }
+  for (const n of nodes) {
+    const t = n.nodeValue, frag = document.createDocumentFragment();
+    let last = 0;
+    t.replace(run, (m, i) => {
+      if (i > last) frag.appendChild(document.createTextNode(t.slice(last, i)));
+      const b = document.createElement("bdi");
+      b.textContent = m;
+      frag.appendChild(b);
+      last = i + m.length;
+      return m;
+    });
+    if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+    n.parentNode.replaceChild(frag, n);
+  }
+
+  // self-quiz toggle
+  const btn = document.getElementById("quizBtn");
+  btn.addEventListener("click", () => {
+    const on = document.body.classList.toggle("quiz");
+    btn.setAttribute("aria-pressed", on);
+    btn.textContent = on ? "اظهر كل الإجابات" : "خبّي الإجابات واختبر نفسك";
+    document.querySelectorAll(".q.open").forEach(q => q.classList.remove("open"));
+  });
+  document.querySelectorAll(".q").forEach(q => q.addEventListener("click", () => {
+    if (document.body.classList.contains("quiz")) q.classList.toggle("open");
+  }));
+
+  // final model diagram, drawn at real pixel size
+  const svg = document.getElementById("hmmSvg");
+  const S0 = ["space .515", "h .076", "e .066", "n .062", "a .061"];
+  const S1 = ["t .126", "e .116", "s .080", "a .071", "o .066"];
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight;
+    if (!W || !H) return;
+    const small = W < 460;
+    const r = Math.min(52, W * 0.11);
+    const y = H * 0.42;
+    const x0 = W * 0.74, x1 = W * 0.26;
+    const fs = small ? 13 : 14;
+    const chips = (list, cx, color) => list.map((s, i) => {
+      const cy = y + r + 34 + i * (fs + 9);
+      return `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="${fs}" fill="${i === 0 ? color : "#d7def0"}" font-weight="${i === 0 ? 700 : 400}">${s}</text>`;
+    }).join("");
+    svg.innerHTML = `
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffffff"/></marker></defs>
+      <path d="M${x0 - r} ${y - 14} C ${(x0 + x1) / 2} ${y - 70}, ${(x0 + x1) / 2} ${y - 70}, ${x1 + r} ${y - 14}" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)" class="flow" stroke-dasharray="8 4"/>
+      <text x="${(x0 + x1) / 2}" y="${y - 62}" text-anchor="middle" font-size="${fs + 2}" fill="#ff4d8d" font-weight="700">1.000</text>
+      <path d="M${x1 + r} ${y + 14} C ${(x0 + x1) / 2} ${y + 60}, ${(x0 + x1) / 2} ${y + 60}, ${x0 - r} ${y + 14}" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+      <text x="${(x0 + x1) / 2}" y="${y + 66}" text-anchor="middle" font-size="${fs + 2}" fill="#ff4d8d" font-weight="700">0.642</text>
+      <path d="M${x1 - r * 0.55} ${y - r * 0.85} C ${x1 - r * 1.9} ${y - r * 2.3}, ${x1 + r * 0.2} ${y - r * 2.6}, ${x1 - r * 0.05} ${y - r - 2}" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+      <text x="${x1 - r * 1.1}" y="${y - r * 1.95}" text-anchor="middle" font-size="${fs + 1}" fill="#ff4d8d" font-weight="700">0.358</text>
+      <circle cx="${x0}" cy="${y}" r="${r}" fill="#1f5fbf" stroke="#ffffff" stroke-width="2"/>
+      <circle cx="${x1}" cy="${y}" r="${r}" fill="#c40e53" stroke="#ffffff" stroke-width="2"/>
+      <text x="${x0}" y="${y - 2}" text-anchor="middle" font-size="${small ? 20 : 24}" fill="#fff" font-weight="700">S0</text>
+      <text x="${x1}" y="${y - 2}" text-anchor="middle" font-size="${small ? 20 : 24}" fill="#fff" font-weight="700">S1</text>
+      <text x="${x0}" y="${y + 26}" text-anchor="middle" font-size="${fs - 1}" fill="#e8ecf6">π .324</text>
+      <text x="${x1}" y="${y + 26}" text-anchor="middle" font-size="${fs - 1}" fill="#e8ecf6">π .676</text>
+      ${chips(S0, x0, "#7fb0ff")}
+      ${chips(S1, x1, "#ff8fb6")}`;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(svg);
+  draw();
+}
+</script>
+</body>
+</html>
