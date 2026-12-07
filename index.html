@@ -85,8 +85,9 @@ footer.band{color:var(--mute);font-size:15px}
  <div class="wrap top">
   <div>
    <h1>مذاكرة مشروع الـ HMM والـ Baum–Welch</h1>
-   <p class="lead">شرح الستة أجزاء بالترتيب، ومع كل جزء الأرقام اللي لازم تحفظها والأسئلة اللي الدكتور ممكن يسألها وإجابتها. كل الأرقام هنا من آخر تشغيل للـ notebook.</p>
+   <p class="lead">شرح الستة أجزاء بالترتيب، ومع كل جزء الأرقام اللي لازم تحفظها والأسئلة اللي الدكتورة ممكن تسألها وإجابتها. كل الأرقام هنا من آخر تشغيل للـ notebook.</p>
    <button class="btn" id="quizBtn" aria-pressed="false">خبّي الإجابات واختبر نفسك</button>
+   <p class="lead" style="margin-top:14px;font-size:15px">ولمذاكرة مشروع الطقس افتح <a href="markov-weather.html" style="color:#ff8fb6">صفحة الـ Markov chain</a> من هنا.</p>
   </div>
   <div>
    <div class="fig" id="hmmFig" role="img" aria-label="رسمة الـ model النهائي: حالتين S0 و S1 والانتقالات بينهم وأهم الرموز اللي كل حالة بتطلعها"><svg id="hmmSvg"></svg></div>
@@ -96,7 +97,7 @@ footer.band{color:var(--mute);font-size:15px}
 </header>
 
 <nav class="parts" aria-label="أجزاء المشروع"><div class="row">
- <a href="#big">الصورة الكبيرة</a><a href="#part1">Part 1</a><a href="#part2">Part 2</a><a href="#part3">Part 3</a><a href="#part4">Part 4</a><a href="#part5">Part 5</a><a href="#part6">Part 6</a><a href="#general">أسئلة عامة</a>
+ <a href="#big">الصورة الكبيرة</a><a href="#part1">Part 1</a><a href="#part2">Part 2</a><a href="#part3">Part 3</a><a href="#part4">Part 4</a><a href="#part5">Part 5</a><a href="#part6">Part 6</a><a href="#algos">الخوارزميات بالتفصيل</a><a href="#general">أسئلة عامة</a><a href="markov-weather.html">مشروع الطقس</a>
 </div></nav>
 
 <main>
@@ -226,7 +227,7 @@ footer.band{color:var(--mute);font-size:15px}
   <div class="q"><p>الرقم −3,296 ده جاي منين؟</p><div class="a"><p>هو تقريبًا نفس اللي هيطلع لو كل حرف احتماله 1 على 27:</p><div class="m">$$1000\cdot\ln\tfrac{1}{27}\approx-3295.8$$</div><p>وده منطقي، لأن init_A قريبة جدًا من uniform.</p></div></div>
   <div class="q"><p>هل β لازم تكون بين 0 و 1 زي α؟</p><div class="a"><p>لأ. كل صف في α بعد الـ scaling مجموعه 1، فقيمها دايمًا بين 0 و 1. أما β فبتتقسم على نفس الـ scale بتاع α، ومش لازم مجموعها يبقى 1، فممكن تطلع أكبر من 1 شوية. في التجربة القصيرة طلعت مثلًا 1.00000361، وده مش غلط.</p></div></div>
   <div class="q"><p>اتأكدتوا إزاي إن الـ Forward والـ Backward صح؟</p><div class="a"><p>عملنا تلات checks. الأول: جربناهم على أول 5 رموز وبصينا على α و β بعينينا، ومفيش NaN ولا أصفار. التاني: مجموع α في β عند كل وقت في أول sequence طلع 1، وأبعد قيمة عنه فرقها أقل من واحد على مية تريليون. التالت: نفس الـ check عدّى على الـ 50 sequence كلهم.</p></div></div>
-  <div class="q"><p>الكود ده كتبتوه إزاي؟</p><div class="a"><p>المعادلات هي المعادلات القياسية اللي في المحاضرات وفي ورقة Rabiner. شكل الكود اتبنى على مثال منشور على GitHub، وعدّلناه عشان يناسب الداتا والرموز بتاعتنا. وبعد كده اتأكدنا منه بنفسنا بالـ checks اللي فوق، وكل الأرقام طالعة من تشغيل الكود بتاعنا. لو الدكتور سأل عن اللينك بالظبط، صاحبة الجزء تجيبه من الـ GitHub.</p></div></div>
+  <div class="q"><p>الكود ده كتبتوه إزاي؟</p><div class="a"><p>المعادلات هي المعادلات القياسية اللي في المحاضرات وفي ورقة Rabiner. شكل الكود اتبنى على مثال منشور على GitHub، وعدّلناه عشان يناسب الداتا والرموز بتاعتنا. وبعد كده اتأكدنا منه بنفسنا بالـ checks اللي فوق، وكل الأرقام طالعة من تشغيل الكود بتاعنا. لو الدكتورة سألت عن اللينك بالظبط، صاحبة الجزء تجيبه من الـ GitHub.</p></div></div>
   <div class="q"><p>إيه الفرق بين α و β؟</p><div class="a"><p>الـ α بتبص على اللي فات لحد الوقت t ومعاه الحالة عند t. الـ β بتبص على اللي جاي بعد t بشرط الحالة عند t. ولما نضربهم في بعض نعرف احتمال كل حالة عند كل وقت بالنظر للـ sequence كلها.</p></div></div>
  </div>
 </div></section>
@@ -356,6 +357,240 @@ states : 10101010101010101010110101</pre>
  </div>
 </div></section>
 
+<section class="band" id="algos"><div class="wrap">
+ <h2>شرح مخصوص للخوارزميات: Forward و Backward و γ و ξ و Viterbi</h2>
+ <p class="who">الجزء ده عشان أسئلة الدكتورة عن الخوارزميات نفسها. هنمشي على مثال صغير جدًا بالأرقام، تقدر تحله بإيدك على الورقة.</p>
+
+ <h3>المثال الصغير اللي هنمشي عليه</h3>
+ <div class="cols">
+  <div>
+   <p>عندنا حالتين: الحالة S0 بتحب الحروف المتحركة، والحالة S1 بتحب الـ consonants. والرموز نوعين بس: حرف متحرك ونرمز له v، و consonant ونرمز له c. والـ sequence اللي شفناها تلات رموز:</p>
+   <div class="m">$$O=(v,\;c,\;c)$$</div>
+   <p>والقيم بتاعة الـ model هي دي:</p>
+   <div class="m">$$\pi=\begin{pmatrix}0.6 & 0.4\end{pmatrix}$$</div><div class="m">$$P=\begin{pmatrix}0.7 & 0.3\\ 0.4 & 0.6\end{pmatrix}\qquad E=\begin{pmatrix}0.8 & 0.2\\ 0.1 & 0.9\end{pmatrix}$$</div>
+   <p>في مصفوفة E العمود الأول هو احتمال v والتاني احتمال c، والصف الأول للحالة S0 والتاني للحالة S1.</p>
+  </div>
+  <div class="panel">
+   <h3>الفكرة في جملة لكل خوارزمية</h3>
+   <ul class="nums">
+    <li><span>بتحسب احتمال الـ sequence بالتدريج من الأول</span><b>Forward α</b></li>
+    <li><span>بتحسب احتمال الباقي بالتدريج من الآخر</span><b>Backward β</b></li>
+    <li><span>احتمال إننا في حالة معينة عند وقت معين</span><b>γ</b></li>
+    <li><span>احتمال إننا عدّينا من حالة لحالة بين وقتين ورا بعض</span><b>ξ</b></li>
+    <li><span>بتحسب القيم الجديدة من γ و ξ</span><b>M-step</b></li>
+    <li><span>بتلاقي أحسن مسار حالات واحد</span><b>Viterbi</b></li>
+   </ul>
+  </div>
+ </div>
+
+ <h3>أولًا: الـ Forward خطوة بخطوة</h3>
+ <div class="cols">
+  <div>
+   <p>الـ α عند وقت t وحالة i معناها: احتمال إننا شفنا أول t رموز وإحنا دلوقتي في الحالة i. أول خطوة بنضرب احتمال البداية في احتمال إن الحالة تطلّع أول رمز:</p>
+   <div class="m">$$\alpha_1(0)=0.6\times0.8=0.48\qquad \alpha_1(1)=0.4\times0.1=0.04$$</div>
+   <p>في كل خطوة بعد كده بنجمع على كل الحالات اللي ممكن نكون جينا منها، وبعدين نضرب في احتمال الرمز الجديد:</p>
+   <div class="m">$$\begin{aligned}\alpha_2(0)&=(0.48\times0.7+0.04\times0.4)\times0.2\\&=0.352\times0.2=0.0704\end{aligned}$$</div>
+   <div class="m">$$\begin{aligned}\alpha_2(1)&=(0.48\times0.3+0.04\times0.6)\times0.9\\&=0.168\times0.9=0.1512\end{aligned}$$</div>
+   <div class="m">$$\alpha_3(0)=0.021952\qquad \alpha_3(1)=0.100656$$</div>
+   <p>واحتمال الـ sequence كلها هو مجموع آخر صف:</p>
+   <div class="m">$$P(O\mid\lambda)=0.021952+0.100656=0.122608$$</div>
+  </div>
+  <div class="panel">
+   <h3>جدول α</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>الوقت</th><th>الحالة S0</th><th>الحالة S1</th></tr></thead>
+    <tbody>
+     <tr><td>الأول، الرمز v</td><td class="n">0.48</td><td class="n">0.04</td></tr>
+     <tr><td>التاني، الرمز c</td><td class="n">0.0704</td><td class="n">0.1512</td></tr>
+     <tr><td>التالت، الرمز c</td><td class="n">0.021952</td><td class="n">0.100656</td></tr>
+    </tbody>
+   </table></div>
+   <p class="note" style="margin-top:10px">لاحظ إن الأرقام بتصغر بسرعة. مع 1000 حرف بتوصل لصفر في الكمبيوتر، وعشان كده عملنا scaling.</p>
+  </div>
+ </div>
+
+ <h3>تانيًا: الـ Backward خطوة بخطوة</h3>
+ <div class="cols">
+  <div>
+   <p>الـ β عند وقت t وحالة i معناها: لو إحنا في الحالة i دلوقتي، إيه احتمال إننا نشوف باقي الرموز اللي جاية. بنبدأ من الآخر بـ 1، لأن مفيش حاجة باقية:</p>
+   <div class="m">$$\beta_3(0)=\beta_3(1)=1$$</div>
+   <p>وبعدين نرجع لورا: من الحالة i نروح لأي حالة j، والحالة j تطلّع الرمز الجاي، وبعدها نكمّل بـ β بتاعتها:</p>
+   <div class="m">$$\beta_2(0)=0.7\times0.2\times1+0.3\times0.9\times1=0.41$$</div>
+   <div class="m">$$\beta_2(1)=0.4\times0.2\times1+0.6\times0.9\times1=0.62$$</div>
+   <div class="m">$$\beta_1(0)=0.7\times0.2\times0.41+0.3\times0.9\times0.62=0.2248$$</div>
+   <div class="m">$$\beta_1(1)=0.4\times0.2\times0.41+0.6\times0.9\times0.62=0.3676$$</div>
+  </div>
+  <div class="panel">
+   <h3>الـ check الذهبي</h3>
+   <p>عند أي وقت، مجموع α في β على الحالات لازم يطلع احتمال الـ sequence نفسه:</p>
+   <div class="m">$$\sum_i\alpha_t(i)\,\beta_t(i)=P(O\mid\lambda)$$</div>
+   <p>عند الوقت الأول:</p>
+   <div class="m">$$0.48\times0.2248+0.04\times0.3676=0.122608$$</div>
+   <p>عند الوقت التاني:</p>
+   <div class="m">$$0.0704\times0.41+0.1512\times0.62=0.122608$$</div>
+   <p class="note">ده بالظبط الـ check اللي عملناه في المشروع، بس بعد الـ scaling بيطلع 1 بدل 0.122608.</p>
+  </div>
+ </div>
+
+ <h3>تالتًا: الـ Scaling بالأرقام</h3>
+ <div class="cols">
+  <div>
+   <p>في كل خطوة بنقسم α على مجموعها، فتبقى أرقامها مجموعها 1. والرقم اللي قسمنا عليه بنسميه c ونحتفظ بيه. في مثالنا:</p>
+   <div class="m">$$c_1=0.52\quad c_2=0.42615\quad c_3=0.55329$$</div>
+   <p>وحاصل ضربهم بيرجّع الاحتمال الأصلي، ومجموع لوغاريتماتهم هو الـ log-likelihood:</p>
+   <div class="m">$$c_1\,c_2\,c_3=0.122608\qquad \sum_t\log c_t=-2.0988$$</div>
+  </div>
+  <div class="panel">
+   <h3>الـ α بعد الـ scaling</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>الوقت</th><th>الحالة S0</th><th>الحالة S1</th></tr></thead>
+    <tbody>
+     <tr><td>الأول</td><td class="n">0.9231</td><td class="n">0.0769</td></tr>
+     <tr><td>التاني</td><td class="n">0.3177</td><td class="n">0.6823</td></tr>
+     <tr><td>التالت</td><td class="n">0.1790</td><td class="n">0.8210</td></tr>
+    </tbody>
+   </table></div>
+   <p class="note" style="margin-top:10px">كل صف مجموعه 1، فمستحيل الرقم يوصل لصفر حتى لو الـ sequence طولها مليون.</p>
+  </div>
+ </div>
+
+ <h3>رابعًا: الـ γ يعني إيه وبتتحسب إزاي</h3>
+ <div class="cols">
+  <div>
+   <p>الـ γ هي احتمال إننا كنا في الحالة i عند الوقت t، بعد ما شفنا الـ sequence كلها. بنضرب α اللي بتبص على اللي فات في β اللي بتبص على اللي جاي، ونقسم على الاحتمال الكلي:</p>
+   <div class="m">$$\gamma_t(i)=\frac{\alpha_t(i)\,\beta_t(i)}{P(O\mid\lambda)}$$</div>
+   <p>مثال عند الوقت الأول للحالة S0:</p>
+   <div class="m">$$\gamma_1(0)=\frac{0.48\times0.2248}{0.122608}=0.8801$$</div>
+   <p>يعني بنسبة 88 في المية الحرف الأول كان من الحالة S0. وده منطقي، لأن الحرف متحرك والحالة S0 بتحب الحروف المتحركة.</p>
+  </div>
+  <div class="panel">
+   <h3>جدول γ</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>الوقت</th><th>الحالة S0</th><th>الحالة S1</th></tr></thead>
+    <tbody>
+     <tr><td>الأول، الرمز v</td><td class="n">0.8801</td><td class="n">0.1199</td></tr>
+     <tr><td>التاني، الرمز c</td><td class="n">0.2354</td><td class="n">0.7646</td></tr>
+     <tr><td>التالت، الرمز c</td><td class="n">0.1790</td><td class="n">0.8210</td></tr>
+    </tbody>
+   </table></div>
+   <p class="note" style="margin-top:10px">كل صف مجموعه 1. وفي الوقت الأخير γ بتساوي α بعد الـ scaling، لأن β هناك بـ 1.</p>
+  </div>
+ </div>
+
+ <h3>خامسًا: الـ ξ يعني إيه وبتتحسب إزاي</h3>
+ <div class="cols">
+  <div>
+   <p>الـ ξ هي احتمال إننا كنا في الحالة i عند الوقت t وانتقلنا للحالة j عند الوقت اللي بعده. فيها أربع حاجات ورا بعض: وصلنا للحالة i، انتقلنا لـ j، الحالة j طلّعت الرمز الجاي، وكمّلنا الباقي:</p>
+   <div class="m">$$\xi_t(i,j)=\frac{\alpha_t(i)\,P_{ij}\,E_j(o_{t+1})\,\beta_{t+1}(j)}{P(O\mid\lambda)}$$</div>
+   <p>مثال للانتقال من S0 لـ S1 بين الوقت الأول والتاني:</p>
+   <div class="m">$$\xi_1(0,1)=\frac{0.48\times0.3\times0.9\times0.62}{0.122608}=0.6554$$</div>
+   <p>وفي الكود بعد الـ scaling، القانون بيبقى كده:</p>
+   <div class="m">$$\xi_t(i,j)=\frac{\hat\alpha_t(i)\,P_{ij}\,E_j(o_{t+1})\,\hat\beta_{t+1}(j)}{c_{t+1}}$$</div>
+  </div>
+  <div class="panel">
+   <h3>قيم ξ في المثال</h3>
+   <p>بين الوقت الأول والتاني:</p>
+   <div class="m">$$\xi_1=\begin{pmatrix}0.2247 & 0.6554\\ 0.0107 & 0.1092\end{pmatrix}$$</div>
+   <p>بين الوقت التاني والتالت:</p>
+   <div class="m">$$\xi_2=\begin{pmatrix}0.0804 & 0.1550\\ 0.0987 & 0.6659\end{pmatrix}$$</div>
+   <p class="note">كل مصفوفة مجموعها كله 1. ومجموع أي صف فيها بيساوي γ عند نفس الوقت، مثلًا مجموع الصف الأول في الأولى هو 0.8801.</p>
+  </div>
+ </div>
+
+ <h3>سادسًا: الـ Baum–Welch، الـ E-step والـ M-step</h3>
+ <div class="cols">
+  <div>
+   <p>الـ Baum–Welch نوع من الـ EM. كل دورة فيها خطوتين:</p>
+   <ul class="pts">
+    <li>الخطوة الأولى اسمها E-step: بالقيم الحالية نحسب α و β، ومنهم γ و ξ. دول بيقولولنا بالتقريب كام مرة كنا في كل حالة، وكام مرة انتقلنا بين كل حالتين.</li>
+    <li>الخطوة التانية اسمها M-step: نحسب القيم الجديدة كأننا بنعدّ، بس العدّ هنا بأوزان مش أعداد صحيحة.</li>
+   </ul>
+   <p>القيم الجديدة بتتحسب بالقوانين دي:</p>
+   <div class="m">$$\pi_i^{\text{new}}=\gamma_1(i)$$</div>
+   <div class="m">$$P_{ij}^{\text{new}}=\frac{\sum_{t=1}^{T-1}\xi_t(i,j)}{\sum_{t=1}^{T-1}\gamma_t(i)}$$</div>
+   <div class="m">$$E_j(k)^{\text{new}}=\frac{\sum_{t:\,o_t=k}\gamma_t(j)}{\sum_{t=1}^{T}\gamma_t(j)}$$</div>
+   <p>الكلام ده بالعربي: الانتقال الجديد من i لـ j هو عدد مرات الانتقال المتوقع من i لـ j، على عدد مرات الخروج المتوقع من i. والـ emission الجديدة هي عدد المرات المتوقع إن الحالة طلّعت الرمز ده، على عدد المرات المتوقع إننا كنا فيها أصلًا.</p>
+   <p>ولما بيبقى عندنا أكتر من sequence، زي الـ 50 بتوعنا، بنجمع البسط على كل الـ sequences والمقام على كل الـ sequences، وبعدين نقسم مرة واحدة.</p>
+  </div>
+  <div class="panel">
+   <h3>الحساب في المثال</h3>
+   <p>الانتقال الجديد من S0 لـ S1:</p>
+   <div class="m">$$P_{01}^{\text{new}}=\frac{0.6554+0.1550}{0.8801+0.2354}=\frac{0.8104}{1.1155}=0.7265$$</div>
+   <p>الـ emission الجديدة للحرف المتحرك من S0:</p>
+   <div class="m">$$E_0(v)^{\text{new}}=\frac{0.8801}{0.8801+0.2354+0.1790}=0.6798$$</div>
+   <ul class="nums">
+    <li><span>الاحتمال قبل الدورة</span><b>0.122608</b></li>
+    <li><span>الاحتمال بعد دورة واحدة</span><b>0.39133</b></li>
+    <li><span>البداية الجديدة للحالة S0</span><b>0.8801</b></li>
+   </ul>
+   <p class="note" style="margin-top:10px">الاحتمال زاد بعد دورة واحدة، وده الضمان بتاع الـ EM: عمره ما يقل.</p>
+  </div>
+ </div>
+
+ <h3>سابعًا: الـ Viterbi خطوة بخطوة</h3>
+ <div class="cols">
+  <div>
+   <p>الـ Viterbi شبه الـ Forward بالظبط، بس بدل ما نجمع على الحالات اللي جينا منها بناخد أكبر واحدة. والـ δ عند وقت t وحالة i هي احتمال أحسن مسار واحد بيوصل للحالة i عند الوقت t. وبنحفظ في ψ الحالة اللي جينا منها:</p>
+   <div class="m">$$\delta_1(i)=\pi_i\,E_i(o_1)$$</div>
+   <div class="m">$$\delta_{t+1}(j)=\max_i\big[\delta_t(i)\,P_{ij}\big]\,E_j(o_{t+1})$$</div>
+   <div class="m">$$\psi_{t+1}(j)=\arg\max_i\big[\delta_t(i)\,P_{ij}\big]$$</div>
+   <p>مثال للحالة S1 عند الوقت التاني:</p>
+   <div class="m">$$\begin{aligned}\delta_2(1)&=\max(0.48\times0.3,\;0.04\times0.6)\times0.9\\&=0.144\times0.9=0.1296\end{aligned}$$</div>
+   <p>الأكبر جه من S0، فبنحفظ إن ψ هنا بصفر. وفي الآخر بناخد أكبر δ في آخر وقت، ونرجع لورا بـ ψ عشان نطلع المسار كله. ده اسمه backtracking.</p>
+  </div>
+  <div class="panel">
+   <h3>جدول δ و ψ</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>الوقت</th><th>الحالة S0</th><th>الحالة S1</th><th>قيم ψ</th></tr></thead>
+    <tbody>
+     <tr><td>الأول</td><td class="n">0.48</td><td class="n">0.04</td><td>مفيش</td></tr>
+     <tr><td>التاني</td><td class="n">0.0672</td><td class="n">0.1296</td><td class="n">0 , 0</td></tr>
+     <tr><td>التالت</td><td class="n">0.010368</td><td class="n">0.069984</td><td class="n">1 , 1</td></tr>
+    </tbody>
+   </table></div>
+   <ul class="nums" style="margin-top:10px">
+    <li><span>أكبر قيمة في الآخر عند الحالة S1</span><b>0.069984</b></li>
+    <li><span>الـ ψ عند الوقت التالت للحالة S1</span><b>S1</b></li>
+    <li><span>الـ ψ عند الوقت التاني للحالة S1</span><b>S0</b></li>
+    <li><span>أحسن مسار</span><b>S0 → S1 → S1</b></li>
+   </ul>
+   <p class="note" style="margin-top:10px">اتأكدنا بإننا جربنا الـ 8 مسارات كلهم بإيدنا: أكبرهم هو نفس المسار ده، ومجموعهم كلهم 0.122608 زي الـ Forward بالظبط.</p>
+  </div>
+ </div>
+
+ <h3>الفرق بين الخوارزميات في جدول واحد</h3>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>الخوارزمية</th><th>بتحسب إيه</th><th>العملية في كل خطوة</th><th>بتجاوب على أنهي مسألة</th></tr></thead>
+  <tbody>
+   <tr><td data-l="الخوارزمية">الـ Forward</td><td data-l="بتحسب إيه">احتمال الـ sequence</td><td data-l="العملية">جمع</td><td data-l="المسألة">مسألة الـ evaluation</td></tr>
+   <tr><td data-l="الخوارزمية">الـ Backward</td><td data-l="بتحسب إيه">احتمال الباقي من كل نقطة</td><td data-l="العملية">جمع من الآخر</td><td data-l="المسألة">بتساعد في الـ learning</td></tr>
+   <tr><td data-l="الخوارزمية">الـ Viterbi</td><td data-l="بتحسب إيه">أحسن مسار حالات واحد</td><td data-l="العملية">أكبر قيمة بدل الجمع</td><td data-l="المسألة">مسألة الـ decoding</td></tr>
+   <tr><td data-l="الخوارزمية">الـ Baum–Welch</td><td data-l="بتحسب إيه">قيم جديدة للـ model</td><td data-l="العملية">عدّ بأوزان γ و ξ</td><td data-l="المسألة">مسألة الـ learning</td></tr>
+  </tbody>
+ </table></div>
+
+ <h3>أسئلة متوقعة على الخوارزميات</h3>
+ <div class="qa">
+  <div class="q"><p>اشرحي لي الـ Forward في جملتين.</p><div class="a"><p>بيحسب احتمال الـ sequence بالتدريج: في كل خطوة بيجمع على كل الحالات اللي ممكن نكون جينا منها، ويضرب في احتمال الرمز الجديد. وفي الآخر مجموع آخر صف هو احتمال الـ sequence كلها.</p></div></div>
+  <div class="q"><p>إيه الفرق بين الـ Forward والـ Viterbi؟</p><div class="a"><p>نفس الشكل بالظبط، بس الـ Forward بيجمع على كل المسارات فبيطلّع الاحتمال الكلي، والـ Viterbi بياخد أكبر مسار بس فبيطلّع أحسن مسار واحد. في مثالنا الـ Forward طلّع 0.122608، والـ Viterbi طلّع 0.069984، وده جزء من الأول.</p></div></div>
+  <div class="q"><p>ليه الـ Viterbi بيحتاج ψ؟</p><div class="a"><p>لأن δ بتقولنا أحسن احتمال بس، مش المسار نفسه. الـ ψ بتحفظ في كل خطوة إحنا جينا منين، فلما نوصل للآخر نرجع لورا ونطلّع المسار كامل.</p></div></div>
+  <div class="q"><p>ليه عملتوا الـ Viterbi بالـ log؟</p><div class="a"><p>لأن حاصل ضرب 1000 احتمال بيوصل لصفر في الكمبيوتر. بالـ log الضرب بيبقى جمع، والـ max ما بيتغيرش لأن الـ log دالة بتزيد على طول، فبنطلّع نفس المسار من غير مشاكل.</p></div></div>
+  <div class="q"><p>إيه الفرق بين γ و ξ؟</p><div class="a"><p>الـ γ عن حالة واحدة عند وقت واحد. الـ ξ عن انتقال بين حالتين في وقتين ورا بعض. ولو جمعنا ξ على الحالة الجاية بيطلع γ.</p></div></div>
+  <div class="q"><p>ليه الـ ξ محسوبة لحد T ناقص واحد بس؟</p><div class="a"><p>لأنها عن انتقال للوقت اللي بعده، وآخر وقت مفيش بعده حاجة ننتقل لها.</p></div></div>
+  <div class="q"><p>ليه مقام الانتقالات بيجمع γ لحد T ناقص واحد، ومقام الـ emission بيجمع لحد T؟</p><div class="a"><p>لأن الانتقال محتاج وقت بعده، فآخر وقت ما بيتحسبش كخروج من الحالة. لكن الـ emission بتحصل في كل وقت، حتى آخر وقت.</p></div></div>
+  <div class="q"><p>ليه بنسميها soft counts؟</p><div class="a"><p>لأننا مش عارفين الحالة بالظبط، فبدل ما نعدّ واحد أو صفر، كل وقت بيساهم بنسبة. لو كنا عارفين الحالات كنا هنعدّ عادي زي Markov chain.</p></div></div>
+  <div class="q"><p>هل الـ Baum–Welch بيوصل لأحسن حل في الدنيا؟</p><div class="a"><p>لأ. هو مضمون إن الـ log-likelihood عمره ما يقل، بس ممكن يقف عند local maximum. وعشان كده جربنا 5 بدايات، ووصلوا لتلات قيم مختلفة.</p></div></div>
+  <div class="q"><p>لو كل القيم في البداية متساوية بالظبط هيحصل إيه؟</p><div class="a"><p>الحالتين هيفضلوا متطابقين للأبد، لأن γ هتطلع متساوية ليهم، فالتحديث هيدّيهم نفس القيم تاني. وعشان كده لازم نكسر التماثل بأرقام عشوائية صغيرة، وده اللي اتعمل في init_A.</p></div></div>
+  <div class="q"><p>لو فيه قيمة في P أو E بصفر في البداية؟</p><div class="a"><p>هتفضل صفر في كل الدورات، لأن ξ أو γ اللي بتعتمد عليها هتطلع صفر. وعشان كده البدايات بتاعتنا كلها أرقام موجبة.</p></div></div>
+  <div class="q"><p>إيه التكلفة بتاعة الـ Forward؟</p><div class="a"><p>في كل وقت بنحسب N حالات، وكل واحدة بتجمع على N حالات، فالتكلفة بالشكل ده:</p><div class="m">$$O(N^2T)$$</div><p>وعندنا يعني 4 في 1000، حوالي 4000 عملية لكل sequence، بدل 2 أس 1000 لو جربنا كل المسارات.</p></div></div>
+  <div class="q"><p>هل المسار اللي بيطلعه الـ Viterbi هو نفس أكتر حالة احتمالًا عند كل وقت؟</p><div class="a"><p>مش لازم. الـ Viterbi بيدور على أحسن مسار كامل، والطريقة التانية، اسمها posterior decoding، بتاخد أكبر γ عند كل وقت لوحده. في مثالنا الاتنين طلعوا نفس المسار، بس ممكن يختلفوا، والـ posterior decoding ممكن يطلّع مسار فيه انتقال احتماله صفر.</p></div></div>
+  <div class="q"><p>الـ Viterbi بيستخدم في الـ Baum–Welch؟</p><div class="a"><p>لأ. الـ Baum–Welch بيستخدم الـ Forward والـ Backward بس. الـ Viterbi استخدمناه بعد التدريب عشان نشوف المسار ونفسّر الحالتين.</p></div></div>
+  <div class="q"><p>إمتى بنوقف الدورات؟</p><div class="a"><p>لما التغيير في الـ log-likelihood يفضل أقل من 0.001 لمدة 5 دورات ورا بعض، بشرط إننا عدّينا 150 دورة على الأقل، وأقصى حاجة 500. والـ 150 دي حد أمان عشان مفيش run يقف بدري وهو لسه بيتحسن ببطء، والتفاصيل في سؤال الـ 150 في Part 5.</p></div></div>
+  <div class="q"><p>إيه الفرق بين Markov chain و HMM؟</p><div class="a"><p>في الـ Markov chain الحالات نفسها هي اللي بنشوفها، فبنعدّ الانتقالات على طول. في الـ HMM الحالات مخفية وبنشوف رموز بس، فمحتاجين Forward و Backward و Baum–Welch عشان نقدّر الانتقالات.</p></div></div>
+  <div class="q"><p>إيه هو الـ label switching؟</p><div class="a"><p>اسم الحالة ملوش معنى. لو بدّلنا S0 و S1 في كل حاجة، الـ model هيدّي نفس الاحتمال بالظبط. فلما نقارن بدايات مختلفة لازم نبص على القيم نفسها، مش على اسم الحالة.</p></div></div>
+ </div>
+</div></section>
+
 <section class="band" id="general"><div class="wrap">
  <h2>أسئلة عامة ممكن تيجي لأي حد</h2>
  <p class="who">دي أسئلة عن المشروع كله، فلازم الستة يعرفوا إجابتها.</p>
@@ -367,7 +602,7 @@ states : 10101010101010101010110101</pre>
   <div class="q"><p>إيه اللي ممكن يتحسن في المشروع؟</p><div class="a"><p>نجرب بدايات عشوائية أكتر عشان نتأكد إن −135,886 هو أحسن حل بحالتين. ونختبر على كتاب تاني مش من نفس الرواية. ونجرب 4 حالات أو أكتر ونقارن على نص جديد عشان نشوف إمتى الزيادة تبطّل تفيد.</p></div></div>
   <div class="q"><p>لخّص المشروع في دقيقة.</p><div class="a"><p>اتعلمنا HMM بحالتين من 50,000 حرف من الرواية بالـ Baum–Welch، من غير ما نشوف أي حالة مخفية. جربنا 5 بدايات ووصلوا لتلات local maxima، واخترنا أحسنهم بقيمة −135,886.367. الحالتين بيتبادلوا: S0 فيها كل الـ spaces، و S1 فيها أول وآخر حرف في كل كلمة. وعلى باقي الكتاب كله الـ model احتاج 3.9318 bits لكل حرف، قريب جدًا من التدريب، وكسب الـ unigram في الـ 83 sequence كلهم. ولما جربنا تلات حالات ظهر التقسيم بين الحروف المتحركة والـ consonants اللي كنا متوقعينه.</p></div></div>
   <div class="q"><p>اعتمدتوا على مراجع إيه؟</p><div class="a"><p>المرجع الأساسي ورقة Rabiner سنة 1989 عن الـ HMM، ومنها المعادلات كلها. ومعاها ورقة Baum وزمايله سنة 1970 اللي فيها الـ algorithm الأصلي، وورقة الـ EM سنة 1977 اللي بتثبت إن الـ log-likelihood ما بيقلّش، وورقة Viterbi سنة 1967. والنص نفسه من Project Gutenberg، والكود بالـ NumPy. كلهم مكتوبين في آخر التقرير الواحد.</p></div></div>
-  <div class="q"><p>لو الدكتور سأل اتغيّر إيه في آخر نسخة؟</p><div class="a"><p>في الأول جربنا بدايتين بس، وكانوا الاتنين واقفين عند local maximum أقل. لما ضفنا تلات بدايات عشوائية لقينا model أحسن بحوالي 3,247، فبقى هو الـ model النهائي. وده بيوضح بالظبط ليه R7 بيطلب أكتر من بداية.</p></div></div>
+  <div class="q"><p>لو الدكتورة سألت اتغيّر إيه في آخر نسخة؟</p><div class="a"><p>في الأول جربنا بدايتين بس، وكانوا الاتنين واقفين عند local maximum أقل. لما ضفنا تلات بدايات عشوائية لقينا model أحسن بحوالي 3,247، فبقى هو الـ model النهائي. وده بيوضح بالظبط ليه R7 بيطلب أكتر من بداية.</p></div></div>
  </div>
 </div></section>
 </main>
@@ -403,6 +638,20 @@ states : 10101010101010101010110101</pre>
     if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
     n.parentNode.replaceChild(frag, n);
   }
+
+  // shrink any formula that is wider than its box (phones)
+  const fitMath = () => document.querySelectorAll(".m").forEach(m => {
+    const k = m.querySelector(".katex-display > .katex");
+    if (!k) return;
+    k.style.fontSize = "";
+    k.style.display = "inline-block";
+    const w = k.getBoundingClientRect().width, room = m.clientWidth - 4;
+    k.style.display = "";
+    if (w > room) k.style.fontSize = Math.max(0.6, room / w) + "em";
+  });
+  fitMath();
+  addEventListener("resize", fitMath);
+  if (document.fonts) document.fonts.ready.then(fitMath);
 
   // self-quiz toggle
   const btn = document.getElementById("quizBtn");

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مذاكرة مشروع الـ Markov chain للطقس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE everyday study: calm, clear, exam revision for the weather project team
+   IDEA same poster as the HMM page: the fitted three-state chain, then one card per requirement
+   PICTURE the three weather states drawn large with every transition probability
+   COLOUR oxford blue band, white or deep panels, magenta for results
+   TYPE Cairo for Arabic, Red Hat Display and Text for Latin
+   LAYOUT band with title and diagram; part links; one section per requirement; general questions last */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1630,#e8ecf6);--mute:light-dark(#4a5672,#9aa6c4);--band:#0b1f4b;--bandink:#ffffff;--panel:light-dark(#f2f5fb,#0f1d42);--line:light-dark(#d5dcea,#22325e);--acc:light-dark(#c40e53,#ff4d8d);--sup:light-dark(#1f5fbf,#7fb0ff);--qbg:light-dark(#ffffff,#0b1735)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Cairo","Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+bdi{unicode-bidi:isolate;font-family:"Red Hat Text","Cairo",sans-serif}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin-inline:auto}
+header.band{background:var(--band);color:var(--bandink)}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);align-items:center}
+h1{font:800 clamp(32px,4.6vw,50px)/1.2 "Cairo",sans-serif;margin:0 0 14px;text-wrap:balance}
+.lead{font-size:18px;margin:0 0 18px;color:#d7def0;max-width:34em}
+.btn{font:600 16px "Cairo",sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid #ff4d8d;background:#ff4d8d;color:#fff;cursor:pointer}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn[aria-pressed=true]{background:transparent}
+.fig{position:relative;min-height:330px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font-family:"Red Hat Text",sans-serif}
+.cap{font-size:14px;color:#c9d2ea;margin:8px 0 0}
+nav.parts{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav .row{max-width:1180px;margin-inline:auto;display:flex;gap:6px;overflow-x:auto;padding-block:10px}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+nav a:hover,nav a:focus-visible{border-color:var(--acc);color:var(--acc)}
+section.band{border-bottom:1px solid var(--line)}
+h2{font:800 clamp(26px,3.2vw,36px)/1.25 "Cairo",sans-serif;margin:0 0 6px}
+.who{color:var(--mute);margin:0 0 18px;font-size:15px}
+h3{font:800 20px/1.4 "Cairo",sans-serif;margin:26px 0 10px}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(18px,3vw,40px)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.panel h3{margin-top:0}
+.nums{list-style:none;margin:0;padding:0}
+.nums li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.nums span{flex:1 1 11em}
+.nums b{margin-inline-start:auto}
+.nums li:last-child{border:0}
+.nums b{color:var(--acc);white-space:nowrap;font-family:"Red Hat Text",sans-serif;direction:ltr}
+p{margin:0 0 12px;max-width:44em}
+ul.pts{margin:0 0 12px;padding-inline-start:22px}
+ul.pts li{margin-bottom:6px}
+.m{direction:ltr;overflow-x:auto;overflow-y:hidden;margin:6px 0 12px;padding:4px 0}
+.katex-display{margin:6px 0}
+.katex,math{direction:ltr}
+.qa{display:grid;gap:10px;margin-top:6px}
+.q{background:var(--qbg);border:1px solid var(--line);border-inline-start:4px solid var(--sup);border-radius:10px;padding:12px 16px}
+.q>p:first-child{font-weight:800;margin-bottom:6px}
+.q .a{color:var(--ink)}
+.q .a p{margin-bottom:8px}
+body.quiz .q .a{display:none}
+body.quiz .q.open .a{display:block}
+body.quiz .q{cursor:pointer}
+body.quiz .q>p:first-child::after{content:"  اضغط عشان تشوف الإجابة";font-weight:400;color:var(--mute);font-size:14px}
+body.quiz .q.open>p:first-child::after{content:""}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start}
+td.n{text-align:left;direction:ltr;white-space:nowrap;font-family:"Red Hat Text",sans-serif}
+th{font-weight:800}
+tr.best td{color:var(--acc);font-weight:600}
+.note{font-size:15px;color:var(--mute)}
+footer.band{color:var(--mute);font-size:15px}
+@media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);font-weight:600}}
+@media(prefers-reduced-motion:no-preference){.flow{animation:dash 1.6s linear infinite}@keyframes dash{to{stroke-dashoffset:-24}}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>مذاكرة مشروع الـ Markov chain للطقس في إسكندرية</h1>
+   <p class="lead">شرح الخمس أجزاء من R1 لـ R5 بالترتيب، بطريقة بسيطة، ومع كل جزء الأرقام اللي لازم تحفظها وأمثلة تحلها بإيدك والأسئلة اللي الدكتورة ممكن تسألها وإجابتها.</p>
+   <button class="btn" id="quizBtn" aria-pressed="false">خبّي الإجابات واختبر نفسك</button>
+   <p class="lead" style="margin-top:14px;font-size:15px">ولمذاكرة المشروع التاني افتح <a href="index.html" style="color:#ff8fb6">صفحة الـ HMM</a> من هنا.</p>
+  </div>
+  <div>
+   <div class="fig" role="img" aria-label="رسمة الـ Markov chain: تلات حالات Clear و Cloudy و Rainy والاحتمالات بينهم"><svg id="mcSvg" direction="ltr"></svg></div>
+   <p class="cap">ده الـ model كله في رسمة واحدة: تلات حالات، وكل سهم عليه احتمال إننا نروح من حالة النهارده لحالة بكرة.</p>
+  </div>
+ </div>
+</header>
+
+<nav class="parts" aria-label="أجزاء المشروع"><div class="row">
+ <a href="#big">الصورة الكبيرة</a><a href="#r1">الحالات والداتا</a><a href="#r2">مصفوفة الانتقال</a><a href="#r3">خطوات n</a><a href="#r4">الـ steady state</a><a href="#r5">الـ absorption</a><a href="#general">أسئلة عامة</a><a href="index.html">مشروع الـ HMM</a>
+</div></nav>
+
+<main>
+<section class="band" id="big"><div class="wrap">
+ <h2>الصورة الكبيرة للمشروع</h2>
+ <p class="who">لازم كل واحد في الفريق يعرف الجزء ده كويس، حتى لو سؤاله عن جزء تاني.</p>
+ <div class="cols">
+  <div>
+   <p>إحنا عايزين نوصف إزاي الطقس في إسكندرية بيتغير من يوم لليوم اللي بعده. قسمنا كل يوم لحالة من تلاتة: صافي واسمها Clear، ومغيّم واسمها Cloudy، وممطر واسمها Rainy.</p>
+   <p>الـ Markov chain معناها إن حالة بكرة بتعتمد على حالة النهارده بس، مش على اللي قبله. ده اسمه الـ Markov property، وبيتكتب كده:</p>
+   <div class="m">$$\begin{aligned}P(X_{t+1}=j\mid X_t=i,\,X_{t-1},\dots,X_0)&=P(X_{t+1}=j\mid X_t=i)\\&=P_{ij}\end{aligned}$$</div>
+   <p>والـ model كله عبارة عن مصفوفة واحدة P فيها 9 احتمالات، كل واحد منهم احتمال إننا نروح من حالة النهارده لحالة بكرة. ومن المصفوفة دي بنجاوب على كل أسئلة المشروع.</p>
+  </div>
+  <div class="panel">
+   <h3>الخمس أجزاء في سطر لكل واحد</h3>
+   <ul class="nums">
+    <li><span>المشكلة والداتا وتعريف الحالات</span><b>R1</b></li>
+    <li><span>تقدير مصفوفة الانتقال من الداتا</span><b>R2</b></li>
+    <li><span>الاحتمالات بعد n يوم</span><b>R3</b></li>
+    <li><span>التوزيع على المدى الطويل</span><b>R4</b></li>
+    <li><span>كام يوم لحد أول يوم مطر</span><b>R5</b></li>
+   </ul>
+   <p class="note" style="margin-top:10px">الداتا من NASA POWER لإسكندرية، من أول 2001 لآخر 2024، يعني 8,766 يوم من غير أي قيمة ناقصة.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="r1"><div class="wrap">
+ <h2>الجزء R1: المشكلة والداتا والحالات</h2>
+ <p class="who">صاحبة الجزء ده بتشرح المشكلة وإزاي اخترنا الحالات، وليه الـ model بتاعنا Markov.</p>
+ <div class="cols">
+  <div>
+   <p>كل يوم بياخد حالة واحدة بس، والمطر ليه الأولوية:</p>
+   <ul class="pts">
+    <li>لو المطر 0.5 مم أو أكتر في اليوم، يبقى اليوم Rainy.</li>
+    <li>لو مش ممطر والسحب 40 في المية أو أكتر، يبقى Cloudy.</li>
+    <li>غير كده يبقى Clear.</li>
+   </ul>
+   <p>بالشكل ده الحالات ما بتتداخلش، وكل يوم ليه حالة، وده شرط أساسي في أي Markov chain.</p>
+   <p>ليه الحد 0.5 مم بالذات؟ لو قلنا أي مطر أكبر من صفر، 27 في المية من الأيام هتبقى ممطرة، ومعظمها رذاذ صغير جاي من طريقة حساب الداتا مش مطر حقيقي. ولو قلنا 1 مم، هيفضل 6.7 في المية بس. الـ 0.5 بتدّينا حوالي 850 يوم ممطر، وده كفاية عشان نقدّر صف الـ Rainy كويس. والـ 40 في المية للسحب بتقسم الأيام الناشفة بين Clear و Cloudy بشكل متوازن.</p>
+  </div>
+  <div class="panel">
+   <h3>أرقام لازم تحفظها</h3>
+   <ul class="nums">
+    <li><span>عدد الأيام</span><b>8,766</b></li>
+    <li><span>عدد الانتقالات</span><b>8,765</b></li>
+    <li><span>نسبة الأيام Clear</span><b>61.54%</b></li>
+    <li><span>نسبة الأيام Cloudy</span><b>28.78%</b></li>
+    <li><span>نسبة الأيام Rainy</span><b>9.67%</b></li>
+    <li><span>حد المطر</span><b>0.5 mm</b></li>
+    <li><span>حد السحب</span><b>40%</b></li>
+   </ul>
+  </div>
+ </div>
+
+ <h3>اختبار الـ Markov property بالـ chi-square</h3>
+ <div class="cols">
+  <div>
+   <p>السؤال هنا: لو عارفين النهارده، هل معرفة امبارح بتزوّد معلومة عن بكرة؟ لو الـ chain فعلًا first-order، امبارح مش المفروض يفرق. فلكل حالة i للنهارده بنقارن العدد اللي شفناه بالعدد اللي كنا هنتوقعه لو امبارح ما بيفرقش:</p>
+   <div class="m">$$\chi^2_i=\sum_{a}\sum_{b}\frac{\big(O_{aib}-E_{aib}\big)^2}{E_{aib}}$$</div><div class="m">$$E_{aib}=\frac{n(a,i)\;n(i,b)}{n(i)}$$</div>
+   <p>الحرف a هو امبارح، و i النهارده، و b بكرة. ولكل حالة i عندنا درجات حرية بالشكل ده، وعلى التلات حالات يبقى المجموع 12:</p>
+   <div class="m">$$\text{df}_i=(3-1)(3-1)=4$$</div>
+   <p>النتيجة إن الفرض ده اترفض بقوة، يعني امبارح بيفرق فعلًا، وخصوصًا بعد الأيام الـ Clear والـ Cloudy. مثال: بعد يوم Clear، احتمال المطر بكرة 1.4 في المية لو امبارح كان Clear، لكن 12.8 في المية لو امبارح كان Rainy. أما بعد يوم Rainy فمفيش دليل إن امبارح بيفرق.</p>
+  </div>
+  <div class="panel">
+   <h3>نتيجة الاختبار</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>حالة النهارده</th><th>قيمة χ²</th><th>الـ df</th></tr></thead>
+    <tbody>
+     <tr><td>الحالة Clear</td><td class="n">366.28</td><td class="n">4</td></tr>
+     <tr><td>الحالة Cloudy</td><td class="n">55.37</td><td class="n">4</td></tr>
+     <tr><td>الحالة Rainy</td><td class="n">7.07</td><td class="n">4</td></tr>
+     <tr class="best"><td>المجموع</td><td class="n">428.71</td><td class="n">12</td></tr>
+    </tbody>
+   </table></div>
+   <ul class="nums" style="margin-top:10px">
+    <li><span>الـ p-value للمجموع</span><b>3.1e-84</b></li>
+    <li><span>الـ p-value لحالة Rainy لوحدها</span><b>0.13</b></li>
+   </ul>
+  </div>
+ </div>
+
+ <h3>الفصول، وده أهم قيد في المشروع</h3>
+ <div class="cols">
+  <div>
+   <p>المطر في إسكندرية بيجي تقريبًا من نوفمبر لمارس. والمصفوفة الواحدة بتفترض إن الاحتمالات ثابتة طول السنة، وده اسمه time-homogeneous. فالمصفوفة بتاعتنا متوسط للسنة كلها، مش وصف لفصل معين. عشان كده قدّرنا مصفوفة لكل فصل لوحده وقارنّا.</p>
+   <p>ولما عملنا اختبار الـ chi-square جوه الفصل الممطر لوحده، الرقم نزل من 428.7 لـ 27.1. يعني جزء كبير من رفض الـ Markov property كان جاي من خلط الفصلين مع بعض.</p>
+  </div>
+  <div class="panel">
+   <h3>مقارنة الفصلين</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>القيمة</th><th>الممطر</th><th>الناشف</th></tr></thead>
+    <tbody>
+     <tr><td>نسبة الأيام Rainy</td><td class="n">20.0%</td><td class="n">2.4%</td></tr>
+     <tr><td>احتمال Clear لـ Rainy</td><td class="n">0.073</td><td class="n">0.007</td></tr>
+     <tr><td>احتمال Rainy لـ Rainy</td><td class="n">0.557</td><td class="n">0.418</td></tr>
+     <tr><td>الـ π للحالة Rainy</td><td class="n">0.200</td><td class="n">0.023</td></tr>
+     <tr><td>قيمة χ²</td><td class="n">27.1</td><td class="n">304.8</td></tr>
+    </tbody>
+   </table></div>
+   <p class="note" style="margin-top:10px">الفصل الممطر من نوفمبر لمارس، والناشف من أبريل لأكتوبر. وصف الـ Rainy في الفصل الناشف مبني على 122 انتقال بس، فالرقم بتاعه مش ثابت قوي.</p>
+  </div>
+ </div>
+
+ <h3>أسئلة متوقعة</h3>
+ <div class="qa">
+  <div class="q"><p>ليه اخترتوا Markov chain مش HMM؟</p><div class="a"><p>لأن الحالات هنا بنشوفها مباشرة من الداتا: المطر والسحب متقاسين. مفيش حاجة مخفية. الـ HMM بيبقى مفيد لما الحالة الحقيقية مش ظاهرة وبنشوف حاجة بتعتمد عليها بس.</p></div></div>
+  <div class="q"><p>ليه المطر ليه الأولوية على السحب؟</p><div class="a"><p>عشان الحالات ما تتداخلش. اليوم الممطر غالبًا بيبقى فيه سحب كمان، فلو ما حددناش الأولوية كان اليوم ده هيبقى في حالتين في نفس الوقت.</p></div></div>
+  <div class="q"><p>الـ Markov property اترفضت، يبقى الـ model غلط؟</p><div class="a"><p>لأ، هو تبسيط. الاختبار بيقول إن امبارح بيزوّد معلومة، بس حالة النهارده لسه هي اللي شايلة أغلب المعلومة. وجزء كبير من الرفض سببه الفصول، لأن جوه الفصل الممطر الرقم نزل من 428.7 لـ 27.1. فكملنا بـ first-order كـ model بسيط بيوصف الصورة العامة، وقلنا القيد ده صراحة في التقرير.</p></div></div>
+  <div class="q"><p>إيه درجات الحرية في الاختبار ده وجت منين؟</p><div class="a"><p>لكل حالة للنهارده عندنا جدول 3 في 3، امبارح في بكرة. ودرجات الحرية لجدول زي ده هي اتنين في اتنين يعني 4. وعلى التلات حالات يبقى 12.</p></div></div>
+  <div class="q"><p>لو غيّرنا الحدود هتتغير النتايج؟</p><div class="a"><p>الأرقام نفسها هتتغير، بس الشكل العام لأ. جربنا حد المطر 0.1 و 0.5 و 1.0، وحد السحب من 30 لـ 60، وفي كلهم الصورة فضلت زي ما هي: Clear ثابتة جدًا، و Cloudy هي الحالة اللي في النص ومش مستقرة، و Rainy بتكمّل بنسبة بين 45 و 66 في المية حسب حد المطر. واخترنا الحدود اللي بتدّي عدد أيام ممطرة كفاية من غير ما نعدّ الرذاذ كمطر.</p></div></div>
+  <div class="q"><p>الداتا دي جت منين وهل فيها قيم ناقصة؟</p><div class="a"><p>من NASA POWER، عند خط عرض 31.2 وخط طول 29.92 يعني إسكندرية، يوميًا من 2001 لـ 2024. الملف فيه 8,766 يوم ورا بعض من غير ولا قيمة ناقصة. والمتغيرات هي نسبة السحب، والمطر بالمليمتر، والحرارة، والرطوبة.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="r2"><div class="wrap">
+ <h2>الجزء R2: مصفوفة الانتقال</h2>
+ <p class="who">صاحبة الجزء ده بتشرح إزاي طلّعنا P من الداتا، وإزاي نقرأها.</p>
+ <div class="cols">
+  <div>
+   <p>الفكرة بسيطة جدًا: بنعدّ. لكل يومين ورا بعض بنشوف النهارده كان إيه وبكرة كان إيه، وبنزوّد واحد في الخانة دي. وبعدين كل صف بنقسمه على مجموعه. ده اسمه maximum likelihood estimate:</p>
+   <div class="m">$$\hat P_{ij}=\frac{n(i,j)}{\sum_k n(i,k)}$$</div>
+   <p>مثال تحسبه بإيدك، احتمال إن يوم Clear ييجي بعده Clear:</p>
+   <div class="m">$$\hat P_{\text{Clear,Clear}}=\frac{4472}{4472+805+118}=\frac{4472}{5395}=0.8289$$</div>
+   <p>والمصفوفة تبقى صحيحة لو كل رقم فيها مش سالب، وكل صف مجموعه 1:</p>
+   <div class="m">$$P_{ij}\ge0\qquad \sum_j P_{ij}=1$$</div>
+  </div>
+  <div class="panel">
+   <h3>جدول العدّ</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>النهارده</th><th>بكرة Clear</th><th>بكرة Cloudy</th><th>بكرة Rainy</th></tr></thead>
+    <tbody>
+     <tr><td>الحالة Clear</td><td class="n">4472</td><td class="n">805</td><td class="n">118</td></tr>
+     <tr><td>الحالة Cloudy</td><td class="n">789</td><td class="n">1460</td><td class="n">273</td></tr>
+     <tr><td>الحالة Rainy</td><td class="n">133</td><td class="n">258</td><td class="n">457</td></tr>
+    </tbody>
+   </table></div>
+   <h3>المصفوفة P</h3>
+   <div class="m">$$P=\begin{pmatrix}0.8289 & 0.1492 & 0.0219\\ 0.3128 & 0.5789 & 0.1082\\ 0.1568 & 0.3042 & 0.5389\end{pmatrix}$$</div>
+   <p class="note">الترتيب في الصفوف والأعمدة: Clear ثم Cloudy ثم Rainy.</p>
+  </div>
+ </div>
+
+ <h3>إزاي نقرأ المصفوفة</h3>
+ <div class="cols">
+  <div>
+   <ul class="pts">
+    <li>الحالة Clear ثابتة جدًا: بنسبة 83 في المية بكرة هيبقى Clear برضه. ونادرًا ما بتمطر على طول بعدها، بنسبة 2.2 في المية بس، غالبًا بتعدّي على Cloudy الأول.</li>
+    <li>الحالة Cloudy هي الحالة اللي في النص ومش مستقرة: 31 في المية بترجع Clear، و58 في المية بتفضل Cloudy، و11 في المية بتمطر.</li>
+    <li>الحالة Rainy بتكمّل بنسبة 54 في المية، فالمطر بيفضل حوالي يومين.</li>
+   </ul>
+   <p>طول الفترة المتوسط في أي حالة بيتحسب بالقانون ده، لأن عدد الأيام في الحالة بيمشي توزيع geometric:</p>
+   <div class="m">$$\text{average spell}=\frac{1}{1-P_{ii}}$$</div>
+   <div class="m">$$\frac{1}{1-0.5389}=2.17\ \text{days}$$</div>
+  </div>
+  <div class="panel">
+   <h3>متوسط طول كل فترة</h3>
+   <ul class="nums">
+    <li><span>فترة الـ Clear</span><b>5.85 days</b></li>
+    <li><span>فترة الـ Cloudy</span><b>2.37 days</b></li>
+    <li><span>فترة الـ Rainy</span><b>2.17 days</b></li>
+    <li><span>احتمال Cloudy لـ Rainy قصاد Clear لـ Rainy</span><b>4.95×</b></li>
+   </ul>
+  </div>
+ </div>
+
+ <h3>أسئلة متوقعة</h3>
+ <div class="qa">
+  <div class="q"><p>ليه بنقسم على مجموع الصف مش على العدد الكلي؟</p><div class="a"><p>لأن الصف معناه: لو النهارده كذا. فاحنا بنسأل من الأيام اللي كانت كذا، كام في المية منهم جه بعدهم كل حالة. ده احتمال شرطي، فالمقام لازم يبقى عدد الأيام اللي في الحالة دي بس.</p></div></div>
+  <div class="q"><p>ليه عدد الانتقالات 8,765 مش 8,766؟</p><div class="a"><p>لأن آخر يوم في الداتا ملوش يوم بعده، فكل يوم ما عدا الأخير بيدّي انتقال واحد.</p></div></div>
+  <div class="q"><p>ليه بنسميه maximum likelihood estimate؟</p><div class="a"><p>لأن الأرقام دي بالظبط هي اللي بتخلّي احتمال إننا نشوف الداتا اللي شفناها أكبر ما يمكن. والإثبات بيطلع بإننا نعظّم الـ log-likelihood بشرط إن كل صف مجموعه 1، والنتيجة إن كل احتمال بيساوي النسبة اللي اتعدّت.</p></div></div>
+  <div class="q"><p>المصفوفة دي هي هي اللي في الـ HMM؟</p><div class="a"><p>نفس الفكرة، بس هنا بنعدّها مباشرة لأن الحالات ظاهرة. في الـ HMM الحالات مخفية، فبدل العدّ العادي بنعمل عدّ بأوزان γ و ξ في الـ Baum–Welch.</p></div></div>
+  <div class="q"><p>المطر بيفضل كام يوم في المتوسط ووصلت للرقم ده إزاي؟</p><div class="a"><p>حوالي يومين. كل يوم ممطر عنده فرصة 0.5389 يكمّل، فعدد الأيام بيمشي توزيع geometric، والمتوسط واحد على احتمال إنه يقف، يعني واحد على 0.4611 تقريبًا 2.17 يوم.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="r3"><div class="wrap">
+ <h2>الجزء R3: الاحتمالات بعد n يوم</h2>
+ <p class="who">صاحبة الجزء ده بتشرح Chapman–Kolmogorov وإزاي نتوقع الطقس بعد كذا يوم.</p>
+ <div class="cols">
+  <div>
+   <p>عشان نعرف احتمال إننا نروح من i لـ j في يومين، بنجمع على كل الحالات اللي ممكن نكون فيها في النص. ده اسمه Chapman–Kolmogorov:</p>
+   <div class="m">$$P^{(2)}_{ij}=\sum_k P_{ik}\,P_{kj}$$</div>
+   <p>ودي بالظبط ضرب مصفوفات، فبعد n يوم المصفوفة تبقى P أس n:</p>
+   <div class="m">$$P^{(n)}=P^{\,n}\qquad P^{(m+n)}=P^{\,m}\,P^{\,n}$$</div>
+   <p>مثال تحسبه بإيدك: لو النهارده Clear، إيه احتمال المطر بعد يومين؟ نعدّي على التلات حالات في النص:</p>
+   <div class="m">$$\begin{aligned}P^{(2)}_{\text{Clear,Rainy}}&=0.8289(0.0219)\\&+0.1492(0.1082)\\&+0.0219(0.5389)\\&=0.0181+0.0162+0.0118\\&=0.0461\end{aligned}$$</div>
+   <p>ولو مش عارفين حالة البداية بالظبط وعندنا توزيع ليها، بنضرب التوزيع في المصفوفة:</p>
+   <div class="m">$$\pi^{(n)}=\pi^{(0)}P^{\,n}$$</div>
+  </div>
+  <div class="panel">
+   <h3>المصفوفة بعد يومين وتلاتة</h3>
+   <div class="m">$$P^2=\begin{pmatrix}0.7372 & 0.2167 & 0.0461\\ 0.4574 & 0.4147 & 0.1278\\ 0.3097 & 0.3635 & 0.3268\end{pmatrix}$$</div>
+   <div class="m">$$P^3=\begin{pmatrix}0.6861 & 0.2495 & 0.0644\\ 0.5290 & 0.3472 & 0.1238\\ 0.4217 & 0.3561 & 0.2222\end{pmatrix}$$</div>
+   <div class="m">$$P^{10}\approx\begin{pmatrix}0.6171 & 0.2871 & 0.0958\\ 0.6132 & 0.2889 & 0.0978\\ 0.6096 & 0.2906 & 0.0997\end{pmatrix}$$</div>
+   <p class="note">بعد 10 أيام الصفوف بقت تقريبًا شبه بعض، يعني الـ chain نسيت هي بدأت منين.</p>
+  </div>
+ </div>
+ <div class="cols" style="margin-top:14px">
+  <div>
+   <h3>احتمال إن المطر يكمّل بعد n يوم</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>عدد الأيام</th><th>من Rainy لـ Rainy</th></tr></thead>
+    <tbody>
+     <tr><td>يوم واحد</td><td class="n">0.5389</td></tr>
+     <tr><td>يومين</td><td class="n">0.3268</td></tr>
+     <tr><td>تلات أيام</td><td class="n">0.2222</td></tr>
+     <tr><td>خمس أيام</td><td class="n">0.1376</td></tr>
+     <tr><td>عشر أيام</td><td class="n">0.0997</td></tr>
+    </tbody>
+   </table></div>
+   <p class="note" style="margin-top:8px">الاحتمال بيقرّب من 0.0968، اللي هي نسبة المطر على المدى الطويل.</p>
+  </div>
+  <div class="panel">
+   <h3>أرقام لازم تحفظها</h3>
+   <ul class="nums">
+    <li><span>من Clear لـ Rainy في يوم</span><b>0.0219</b></li>
+    <li><span>من Clear لـ Rainy في يومين</span><b>0.0461</b></li>
+    <li><span>من Clear لـ Rainy في تلات أيام</span><b>0.0644</b></li>
+    <li><span>من Clear لـ Clear في يومين</span><b>0.7372</b></li>
+    <li><span>كل صف في أي P أس n مجموعه</span><b>1</b></li>
+   </ul>
+  </div>
+ </div>
+ <h3>أسئلة متوقعة</h3>
+ <div class="qa">
+  <div class="q"><p>ليه احتمال يومين هو P تربيع؟</p><div class="a"><p>لأن عشان نروح من i لـ j في يومين لازم نعدّي على حالة k في النص. احتمال كل طريق هو حاصل ضرب الخطوتين، وبنجمع على كل k. والجمع ده بالظبط تعريف ضرب المصفوفات، صف i في عمود j.</p></div></div>
+  <div class="q"><p>هل P تربيع للعنصر ده هو نفس العنصر في P متربّع لوحده؟</p><div class="a"><p>لأ، وده غلط مشهور. 0.0219 تربيع تساوي 0.0005، لكن الصح 0.0461، لأننا لازم نجمع على كل الطرق اللي بتعدّي على Cloudy و Rainy في النص كمان.</p></div></div>
+  <div class="q"><p>ليه بعد 2 أو 3 أيام النتيجة لسه بتعتمد على البداية، وبعد 20 لأ؟</p><div class="a"><p>لأن الذاكرة بتضعف بسرعة مع كل يوم. بعد يومين، اللي بدأ Rainy لسه عنده 33 في المية مطر، واللي بدأ Clear عنده 5 في المية بس. بعد 20 يوم التلاتة بيدّوا نفس التوزيع، لحد أربع أرقام عشرية.</p></div></div>
+  <div class="q"><p>لو حد قالك إن احتمال إن النهارده Clear هو 0.5 و Cloudy هو 0.5، احسبي توزيع بكرة.</p><div class="a"><p>بنضرب التوزيع في P، فكل حالة بتاخد نص صف Clear ونص صف Cloudy:</p><div class="m">$$\pi^{(1)}=\begin{pmatrix}0.5&0.5&0\end{pmatrix}P=\begin{pmatrix}0.5709&0.3641&0.0651\end{pmatrix}$$</div></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="r4"><div class="wrap">
+ <h2>الجزء R4: التوزيع على المدى الطويل</h2>
+ <p class="who">صاحبة الجزء ده بتشرح الـ stationary distribution وليه هو موجود ووحيد.</p>
+ <div class="cols">
+  <div>
+   <p>الـ stationary distribution هو توزيع لو بدأنا بيه، بعد يوم هنفضل عليه هو نفسه. يعني ضربه في P ما بيغيّرهوش:</p>
+   <div class="m">$$\pi P=\pi\qquad \sum_i\pi_i=1$$</div>
+   <p>رياضيًا ده left eigenvector للمصفوفة P عند الـ eigenvalue واحد. وبنقدر نحلّه كمان كتلات معادلات خطية، ونشيل منهم واحدة ونحط بدالها شرط إن المجموع 1:</p>
+   <div class="m">$$\begin{aligned}\pi_1&=0.8289\pi_1+0.3128\pi_2+0.1568\pi_3\\ \pi_2&=0.1492\pi_1+0.5789\pi_2+0.3042\pi_3\\ 1&=\pi_1+\pi_2+\pi_3\end{aligned}$$</div>
+   <p>ليه هو موجود ووحيد؟ لأن كل الأرقام في P موجبة. ده معناه إن أي حالة بتوصل لأي حالة، واسمها irreducible. وكمان أي حالة ممكن ترجع لنفسها في يوم واحد، فمفيش دورة ثابتة، واسمها aperiodic. والاتنين مع بعض بيضمنوا إن فيه توزيع واحد بس، وإن P أس n بتقرّب لمصفوفة كل صفوفها هي التوزيع ده.</p>
+  </div>
+  <div class="panel">
+   <h3>الناتج</h3>
+   <div class="m">$$\pi=\begin{pmatrix}0.6153 & 0.2879 & 0.0968\end{pmatrix}$$</div>
+   <ul class="nums">
+    <li><span>الـ Clear على المدى الطويل</span><b>61.5%</b></li>
+    <li><span>الـ Cloudy على المدى الطويل</span><b>28.8%</b></li>
+    <li><span>الـ Rainy على المدى الطويل</span><b>9.7%</b></li>
+    <li><span>الـ eigenvalues بالقيمة المطلقة</span><b>1, 0.597, 0.350</b></li>
+    <li><span>متوسط الرجوع لـ Clear</span><b>1.63 days</b></li>
+    <li><span>متوسط الرجوع لـ Cloudy</span><b>3.47 days</b></li>
+    <li><span>متوسط الرجوع لـ Rainy</span><b>10.33 days</b></li>
+   </ul>
+   <p class="note" style="margin-top:10px">الأرقام دي قريبة جدًا من النسب اللي في الداتا نفسها، وده check إن الحساب صح.</p>
+  </div>
+ </div>
+ <h3>سرعة الوصول للتوازن</h3>
+ <p>الـ eigenvalue التانية في الحجم هي اللي بتحدد السرعة. المسافة بين التوزيع بعد n يوم والتوزيع النهائي بتصغر بالشكل ده:</p>
+ <div class="m">$$\big\|\pi^{(n)}-\pi\big\|\;\propto\;|\lambda_2|^{\,n}=0.597^{\,n}$$</div>
+ <p>بعد 10 أيام بتبقى أقل من واحد في المية من الأول، وعشان كده P أس 10 كانت قريبة جدًا من π، وعند 20 و 50 و 100 بقت هي هي لحد أربع أرقام.</p>
+ <h3>أسئلة متوقعة</h3>
+ <div class="qa">
+  <div class="q"><p>يعني إيه stationary distribution بكلام بسيط؟</p><div class="a"><p>هو النسبة اللي كل حالة بتاخدها من الأيام على المدى الطويل، بغض النظر النهارده إيه. يعني لو اخترنا يوم عشوائي بعيد في المستقبل، احتمال إنه يبقى ممطر حوالي 9.7 في المية.</p></div></div>
+  <div class="q"><p>ليه left eigenvector مش right؟</p><div class="a"><p>لأن التوزيع صف بيتضرب في P من الشمال. الـ right eigenvector لنفس الـ eigenvalue واحد هو عمود كله وحايد، لأن كل صف في P مجموعه 1، وده مش مفيد هنا.</p></div></div>
+  <div class="q"><p>إيه معنى irreducible و aperiodic؟</p><div class="a"><p>الأولى معناها إن أي حالة ممكن نوصل منها لأي حالة. التانية معناها إن الرجوع لنفس الحالة مش مربوط بعدد أيام ثابت زي كل يومين بالظبط. عندنا الاتنين متحققين لأن كل الأرقام في P موجبة، حتى القطر الرئيسي.</p></div></div>
+  <div class="q"><p>إيه علاقة 0.597 بسرعة التقارب؟</p><div class="a"><p>الـ eigenvalue الأولى دايمًا واحد وده التوزيع النهائي. باقي الأجزاء بتصغر كل يوم بنسبة الـ eigenvalue بتاعتها، وأبطأهم 0.597، فهي اللي بتحدد السرعة. كل ما تبقى أصغر، كل ما الـ chain تنسى البداية أسرع.</p></div></div>
+  <div class="q"><p>متوسط الرجوع لحالة معينة بيتحسب إزاي؟</p><div class="a"><p>واحد على الـ π بتاعتها. فلو النهارده ممطر، في المتوسط هييجي اليوم الممطر الجاي بعد حوالي 10.3 يوم. وده متوسط بيشمل إن المطر ممكن يكمل بكرة على طول.</p></div></div>
+  <div class="q"><p>هل الـ 9.7 في المية دي تنفع لأي شهر؟</p><div class="a"><p>لأ، دي متوسط السنة. في الفصل الممطر النسبة حوالي 20 في المية، وفي الفصل الناشف حوالي 2.3 في المية. وده نفس قيد الـ time-homogeneous اللي قلناه في R1.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="r5"><div class="wrap">
+ <h2>الجزء R5: كام يوم لحد أول مطر</h2>
+ <p class="who">صاحبة الجزء ده بتشرح الـ absorbing chain والـ fundamental matrix.</p>
+ <div class="cols">
+  <div>
+   <p>السؤال: لو النهارده Clear أو Cloudy، كام يوم في المتوسط لحد أول يوم ممطر؟ عشان نجاوب، بنخلّي Rainy حالة absorbing، يعني لو دخلناها ما بنخرجش، وصفها يبقى صفر وصفر وواحد. والحالتين التانيين اسمهم transient.</p>
+   <p>بنرتب الحالات بحيث الـ transient الأول، فالمصفوفة تتقسم كده:</p>
+   <div class="m">$$P=\begin{pmatrix}Q & R\\ 0 & I\end{pmatrix}$$</div><div class="m">$$Q=\begin{pmatrix}0.8289 & 0.1492\\ 0.3128 & 0.5789\end{pmatrix}\qquad R=\begin{pmatrix}0.0219\\ 0.1082\end{pmatrix}$$</div>
+   <p>الـ Q هي الانتقالات بين الـ transient وبعض، والـ R من الـ transient للـ absorbing. وبعدين نحسب الـ fundamental matrix:</p>
+   <div class="m">$$N=(I-Q)^{-1}=I+Q+Q^2+Q^3+\cdots$$</div>
+   <p>الخانة في N معناها: لو بدأنا من الحالة i، هنقضي كام يوم في المتوسط في الحالة j قبل أول مطر.</p>
+  </div>
+  <div class="panel">
+   <h3>الحساب بالإيد</h3>
+   <div class="m">$$I-Q=\begin{pmatrix}0.1711 & -0.1492\\ -0.3128 & 0.4211\end{pmatrix}$$</div>
+   <div class="m">$$\begin{aligned}\det(I-Q)&=0.1711(0.4211)-0.1492(0.3128)\\&=0.02536\end{aligned}$$</div>
+   <p>معكوس مصفوفة 2 في 2: نبدّل القطر، ونغيّر إشارة الباقي، ونقسم على الـ det:</p>
+   <div class="m">$$N=\frac{1}{0.02536}\begin{pmatrix}0.4211 & 0.1492\\ 0.3128 & 0.1711\end{pmatrix}=\begin{pmatrix}16.6033 & 5.8833\\ 12.3352 & 6.7457\end{pmatrix}$$</div>
+  </div>
+ </div>
+ <div class="cols" style="margin-top:14px">
+  <div>
+   <h3>الوقت المتوقع للامتصاص</h3>
+   <p>عدد الأيام لحد أول مطر هو مجموع كل صف في N:</p>
+   <div class="m">$$t=N\mathbf{1}\qquad t_{\text{Clear}}=16.6033+5.8833=22.49$$</div>
+   <p>ونقدر نوصل لنفس الرقم بطريقة الخطوة الأولى: يوم واحد بيعدّي، وبعدين نكمّل من الحالة الجديدة:</p>
+   <div class="m">$$\begin{aligned}t_{\text{Clear}}&=1+0.8289\,t_{\text{Clear}}+0.1492\,t_{\text{Cloudy}}\\ t_{\text{Cloudy}}&=1+0.3128\,t_{\text{Clear}}+0.5789\,t_{\text{Cloudy}}\end{aligned}$$</div>
+   <p>واحتمال إننا نوصل للمطر في الآخر:</p>
+   <div class="m">$$B=NR=\begin{pmatrix}1\\1\end{pmatrix}$$</div>
+   <p>الـ B طلعت 1 لأن عندنا حالة absorbing واحدة بس، وبنقدر نوصلها من أي حالة، فالمطر هييجي أكيد في الآخر.</p>
+  </div>
+  <div class="panel">
+   <h3>أرقام لازم تحفظها</h3>
+   <ul class="nums">
+    <li><span>الأيام لحد أول مطر من Clear</span><b>22.49</b></li>
+    <li><span>الأيام لحد أول مطر من Cloudy</span><b>19.08</b></li>
+    <li><span>أيام Clear قبل المطر لو بدأنا Clear</span><b>16.6</b></li>
+    <li><span>أيام Cloudy قبل المطر لو بدأنا Clear</span><b>5.9</b></li>
+    <li><span>قيمة الـ det</span><b>0.02536</b></li>
+    <li><span>احتمال الامتصاص</span><b>1</b></li>
+   </ul>
+   <p class="note" style="margin-top:10px">الـ checks في الكود: حاصل ضرب I ناقص Q في N طلع I، و B بتساوي N في R، وصفوف B مجموعها 1، و t بتساوي مجموع صفوف N.</p>
+  </div>
+ </div>
+ <h3>أسئلة متوقعة</h3>
+ <div class="qa">
+  <div class="q"><p>ليه خليتوا Rainy absorbing مع إنها في الحقيقة مش كده؟</p><div class="a"><p>ده مجرد trick عشان نحسب وقت أول وصول. إحنا مش مهتمين باللي بيحصل بعد أول مطر، فنقفل الحالة ونعدّ الأيام لحد ما ندخلها. باقي الصفوف ما اتغيرتش.</p></div></div>
+  <div class="q"><p>ليه من Cloudy المطر بييجي أسرع؟</p><div class="a"><p>لأن اليوم الـ Cloudy بيمطر بكرة باحتمال 0.108، واليوم الـ Clear باحتمال 0.022 بس. فاللي بيبدأ Cloudy أقرب للمطر بحوالي 3.4 يوم.</p></div></div>
+  <div class="q"><p>ليه N بتساوي مجموع قوى Q؟</p><div class="a"><p>الخانة في Q أس n هي احتمال إننا نكون في الحالة j بعد n يوم ولسه ما مطرتش. ولما نجمع الاحتمالات دي على كل الأيام يطلع العدد المتوقع للأيام في الحالة j. والمجموع ده متسلسلة هندسية للمصفوفات، ومجموعها هو معكوس I ناقص Q، وده بيشتغل لأن قوى Q بتروح للصفر.</p></div></div>
+  <div class="q"><p>هل الـ 22.5 يوم دول رقم حقيقي ينفع نستخدمه؟</p><div class="a"><p>هو متوسط على السنة كلها. في الشتا الانتظار أقصر بكتير، وفي الصيف أطول بكتير، لأن المطر في الصيف تقريبًا مش موجود. وده مكتوب كقيد في التقرير.</p></div></div>
+  <div class="q"><p>إيه الفرق بين الـ 22.49 يوم ومتوسط الرجوع لـ Rainy اللي هو 10.33؟</p><div class="a"><p>الـ 10.33 بتبدأ من يوم ممطر، وفيها احتمال كبير إن بكرة يمطر تاني على طول. الـ 22.49 بتبدأ من يوم Clear، وده غالبًا جوه فترة ناشفة طويلة، فالانتظار أطول.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="general"><div class="wrap">
+ <h2>أسئلة عامة ممكن تيجي لأي حد</h2>
+ <p class="who">دي أسئلة عن المشروع كله، فلازم كل الفريق يعرف إجابتها.</p>
+ <div class="qa">
+  <div class="q"><p>لخّص المشروع في دقيقة.</p><div class="a"><p>عملنا Markov chain بتلات حالات للطقس اليومي في إسكندرية من 24 سنة داتا من NASA. قدّرنا مصفوفة الانتقال بالعدّ، ولقينا إن الـ Clear ثابتة جدًا، والـ Cloudy حالة في النص مش مستقرة، والمطر بيفضل حوالي يومين. على المدى الطويل 61.5 في المية Clear و 28.8 Cloudy و 9.7 Rainy. ومتوسط الانتظار لأول مطر 22.5 يوم من Clear و 19.1 من Cloudy. وأهم قيد إن المطر موسمي، فالمصفوفة الواحدة متوسط لفصلين مختلفين جدًا.</p></div></div>
+  <div class="q"><p>إيه نقط الضعف في الـ model؟</p><div class="a"><p>أولًا الفصول: الاحتمالات مش ثابتة طول السنة. ثانيًا اختبار الـ chi-square رفض الـ first-order، يعني امبارح بيفرق. ثالثًا الحدود اللي اخترناها للحالات فيها اختيار مننا، وإن كنا جربنا غيرها. رابعًا الداتا من reanalysis مش من محطة أرصاد على الأرض، وده سبب الرذاذ الكتير.</p></div></div>
+  <div class="q"><p>لو عايزين نحسّن الـ model نعمل إيه؟</p><div class="a"><p>نستخدم مصفوفة لكل فصل أو لكل شهر بدل مصفوفة واحدة. أو نعمل second-order chain بحيث الحالة تبقى النهارده وامبارح مع بعض، يعني 9 حالات. أو نضيف متغيرات زي الرطوبة والحرارة. ونقارن الـ models دي على سنين ما اتدربتش عليها.</p></div></div>
+  <div class="q"><p>إيه الفرق بين المشروع ده ومشروع الـ HMM؟</p><div class="a"><p>هنا الحالات ظاهرة، فبنعدّ الانتقالات على طول. في الـ HMM الحالات مخفية وبنشوف رموز بس، فمحتاجين Forward و Backward و Baum–Welch عشان نقدّر الانتقالات. والاتنين معتمدين على نفس الـ Markov property.</p></div></div>
+  <div class="q"><p>إمتى الـ chain يبقى مالوش stationary distribution وحيد؟</p><div class="a"><p>لو فيه حالات مش بتوصل لبعض، أو لو فيه دورة ثابتة زي حالتين بيتبادلوا كل يوم بالظبط. في الحالة دي ممكن يبقى فيه أكتر من توزيع، أو P أس n ما تتقاربش. عندنا ده مش بيحصل لأن كل الأرقام موجبة.</p></div></div>
+  <div class="q"><p>اتأكدتوا إزاي إن الحسابات صح؟</p><div class="a"><p>كل صف في P مجموعه 1، وكذلك P تربيع وتكعيب. الـ π حققت إن ضربها في P بيرجّعها وإن مجموعها 1، وكمان صفوف P أس 50 طلعت هي هي. وفي الـ absorption ضربنا I ناقص Q في N وطلعت I. ونسبة كل حالة في الداتا طلعت قريبة جدًا من π.</p></div></div>
+  <div class="q"><p>ليه Python ومكتبات إيه؟</p><div class="a"><p>الكود في notebook بالـ Python. الـ pandas للداتا، والـ NumPy للمصفوفات والـ eigenvectors والمعكوس، والـ SciPy لاختبار الـ chi-square، والـ matplotlib والـ seaborn للرسومات.</p></div></div>
+ </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap"><p>كل الأرقام من التقرير ومن الـ notebook بتاع Markov_Final.ipynb، واتراجعت بالحساب من جدول العدّ.</p></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+  // render math first, then isolate Latin runs in Arabic text
+  try { renderMathInElement(document.body, {delimiters: [{left: "$$", right: "$$", display: true}], throwOnError: false}); } catch (e) {}
+
+  const skip = el => el.closest && el.closest(".m,.katex,svg,code,pre,bdi,script,style,td.n,.nums b,nav");
+  const run = /−?[A-Za-z0-9γξπαβδψλΣ](?:[A-Za-z0-9γξπαβδψλΣ_.,:+×'’()\/%²–\- ]*[A-Za-z0-9γξπαβδψλΣ)%²])?/g;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (n.parentElement && !skip(n.parentElement) && /[A-Za-z0-9γξπαβδψλΣ]/.test(n.nodeValue)) nodes.push(n);
+  }
+  for (const n of nodes) {
+    const t = n.nodeValue, frag = document.createDocumentFragment();
+    let last = 0;
+    t.replace(run, (m, i) => {
+      if (i > last) frag.appendChild(document.createTextNode(t.slice(last, i)));
+      const b = document.createElement("bdi");
+      b.textContent = m;
+      frag.appendChild(b);
+      last = i + m.length;
+      return m;
+    });
+    if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+    n.parentNode.replaceChild(frag, n);
+  }
+
+  // shrink any formula that is wider than its box (phones)
+  const fitMath = () => document.querySelectorAll(".m").forEach(m => {
+    const k = m.querySelector(".katex-display > .katex");
+    if (!k) return;
+    k.style.fontSize = "";
+    k.style.display = "inline-block";
+    const w = k.getBoundingClientRect().width, room = m.clientWidth - 4;
+    k.style.display = "";
+    if (w > room) k.style.fontSize = Math.max(0.6, room / w) + "em";
+  });
+  fitMath();
+  addEventListener("resize", fitMath);
+  if (document.fonts) document.fonts.ready.then(fitMath);
+
+  // self-quiz toggle
+  const btn = document.getElementById("quizBtn");
+  btn.addEventListener("click", () => {
+    const on = document.body.classList.toggle("quiz");
+    btn.setAttribute("aria-pressed", on);
+    btn.textContent = on ? "اظهر كل الإجابات" : "خبّي الإجابات واختبر نفسك";
+    document.querySelectorAll(".q.open").forEach(q => q.classList.remove("open"));
+  });
+  document.querySelectorAll(".q").forEach(q => q.addEventListener("click", () => {
+    if (document.body.classList.contains("quiz")) q.classList.toggle("open");
+  }));
+
+  // Markov chain diagram, drawn at real pixel size
+  const svg = document.getElementById("mcSvg");
+  const P = [[0.8289, 0.1492, 0.0219], [0.3128, 0.5789, 0.1082], [0.1568, 0.3042, 0.5389]];
+  const names = ["Clear", "Cloudy", "Rainy"];
+  const fills = ["#1f5fbf", "#5a6a8f", "#c40e53"];
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight;
+    if (!W || !H) return;
+    const small = W < 460;
+    const r = Math.min(44, W * 0.095);
+    const fs = small ? 12 : 14;
+    const pos = [[W * 0.25, H * 0.28], [W * 0.75, H * 0.28], [W * 0.5, H * 0.72]];
+    let out = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffffff"/></marker></defs>`;
+    const lab = (x, y, v) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" fill="#ff8fb6" font-weight="700" paint-order="stroke" stroke="#0b1f4b" stroke-width="4">${v.toFixed(3)}</text>`;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+      if (i === j) continue;
+      const [x1, y1] = pos[i], [x2, y2] = pos[j];
+      const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
+      const nx = -uy, ny = ux, off = 14;
+      const sx = x1 + ux * r + nx * off, sy = y1 + uy * r + ny * off;
+      const ex = x2 - ux * (r + 2) + nx * off, ey = y2 - uy * (r + 2) + ny * off;
+      const mx = sx + (ex - sx) * 0.36 + nx * 15, my = sy + (ey - sy) * 0.36 + ny * 15;
+      out += `<path d="M${sx} ${sy} L${ex} ${ey}" stroke="#ffffff" stroke-width="2" fill="none" marker-end="url(#ah)"/>` + lab(mx, my, P[i][j]);
+    }
+    const loopDir = [[-1, -0.15], [1, -0.15], [0, 1]];
+    for (let i = 0; i < 3; i++) {
+      const [x, y] = pos[i], [lx, ly] = loopDir[i];
+      const n = Math.hypot(lx, ly), ux = lx / n, uy = ly / n, px = -uy, py = ux;
+      const a = [x + (ux * 0.7 + px * 0.7) * r, y + (uy * 0.7 + py * 0.7) * r];
+      const b = [x + (ux * 0.7 - px * 0.7) * r, y + (uy * 0.7 - py * 0.7) * r];
+      const c1 = [x + (ux * 2.2 + px * 1.1) * r, y + (uy * 2.2 + py * 1.1) * r];
+      const c2 = [x + (ux * 2.2 - px * 1.1) * r, y + (uy * 2.2 - py * 1.1) * r];
+      out += `<path d="M${a[0]} ${a[1]} C ${c1[0]} ${c1[1]}, ${c2[0]} ${c2[1]}, ${b[0]} ${b[1]}" stroke="#ffffff" stroke-width="2" fill="none" marker-end="url(#ah)"/>` + lab(x + ux * 2.05 * r, y + uy * 2.05 * r, P[i][i]);
+    }
+    for (let i = 0; i < 3; i++) {
+      const [x, y] = pos[i];
+      out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fills[i]}" stroke="#ffffff" stroke-width="2"/><text x="${x}" y="${y + 1}" text-anchor="middle" dominant-baseline="middle" font-size="${small ? 14 : 17}" fill="#fff" font-weight="700">${names[i]}</text>`;
+    }
+    svg.innerHTML = out;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(svg);
+  draw();
+}
+</script>
+</body>
+</html>
